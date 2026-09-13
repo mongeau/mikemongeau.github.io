@@ -1,558 +1,2182 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Anchor House — Design Manifesto</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151813">
+<meta name="description" content="Anchor House canonical project brief: the existing house, intended transformation, design code, living layer, scope, path, and working principles.">
+<link rel="canonical" href="https://mikemongeau.com/projects/house/">
+<link rel="icon" href="/favicon.ico">
+<title>Anchor House — Canonical Project Brief</title>
 <style>
   :root {
-    --charcoal: #1C1C1C;
-    --warm-white: #FAF8F5;
-    --bone: #E8DFD1;
-    --hay: #60A5FA;
-    --steel: #3A3A3A;
-    --muted: #8A8578;
-    --accent: #2563EB;
+    --ink: #151813;
+    --ink-2: #232820;
+    --ink-3: #343b31;
+    --paper: #f3efe6;
+    --paper-2: #e7dfd1;
+    --bone: #ddd5c7;
+    --wheat: #c5a267;
+    --wheat-deep: #8e6b3f;
+    --signal: #FF5A1F;
+    --rust: #a45132;
+    --oxblood: #682426;
+    --mustard: #c99c2c;
+    --moss: #475744;
+    --blue: #315a73;
+    --smoke: #747d79;
+    --gunmetal: #313938;
+    --white: #faf8f3;
+    --line: rgba(21, 24, 19, .16);
+    --line-light: rgba(250, 248, 243, .17);
+    --shadow: 0 28px 80px rgba(14, 16, 12, .16);
+    --radius-xl: 34px;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --page: min(1400px, calc(100vw - 48px));
+    --sans: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --hero-image: url("/projects/house/images/cover-exterior.webp");
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html {
-    scroll-behavior: smooth;
-    background: var(--charcoal);
-  }
-
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--ink); }
   body {
-    font-family: 'DM Sans', sans-serif;
-    color: var(--charcoal);
-    line-height: 1.7;
-    font-weight: 300;
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: var(--sans);
+    line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  body.menu-open { overflow: hidden; }
+  a { color: inherit; }
+  img { display: block; width: 100%; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; }
+  h1, h2, h3, h4, p { margin-top: 0; }
+  ::selection { color: var(--white); background: var(--signal); }
+
+  .scroll-progress {
+    position: fixed;
+    z-index: 300;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 3px;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--signal);
+    pointer-events: none;
   }
 
-  /* ===== COVER ===== */
-  .cover {
-    min-height: 100vh;
-    background: var(--charcoal);
+  .site-header {
+    position: fixed;
+    z-index: 200;
+    inset: 0 0 auto 0;
+    color: var(--white);
+    border-bottom: 1px solid transparent;
+    transition: color .3s ease, background .3s ease, border-color .3s ease;
+  }
+  .site-header.scrolled {
+    color: var(--ink);
+    background: rgba(243, 239, 230, .9);
+    border-color: var(--line);
+    backdrop-filter: blur(18px) saturate(1.25);
+  }
+  .header-inner {
+    width: var(--page);
+    height: 76px;
+    margin: 0 auto;
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    align-items: center;
+    gap: 28px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 210px;
+    text-decoration: none;
+  }
+  .brand-mark {
     position: relative;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+  .brand-mark::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 8px;
+    height: 9px;
+    border: 1px solid currentColor;
+    border-bottom: 0;
+    transform: skewY(-14deg);
+  }
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    height: 1px;
+    background: currentColor;
+    box-shadow: 0 -4px 0 currentColor;
+  }
+  .brand-copy { display: grid; gap: 3px; }
+  .brand-title {
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 760;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    opacity: .65;
+  }
+  .desktop-nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+  .desktop-nav a {
+    position: relative;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+  .desktop-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: -7px;
+    height: 1px;
+    background: currentColor;
+    transition: right .22s ease;
+  }
+  .desktop-nav a:hover::after,
+  .desktop-nav a:focus-visible::after { right: 0; }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    padding: 9px 12px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 5px rgba(228, 87, 50, .15);
+  }
+  .menu-button {
+    display: none;
+    width: 42px;
+    height: 42px;
+    margin-left: auto;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .menu-button span,
+  .menu-button span::before {
+    display: block;
+    content: "";
+    width: 15px;
+    height: 1px;
+    background: currentColor;
+    transition: transform .22s ease;
+  }
+  .menu-button span::before { transform: translateY(5px); }
+  .menu-open .menu-button span { transform: rotate(45deg); }
+  .menu-open .menu-button span::before { transform: rotate(-90deg); }
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    z-index: 180;
+    inset: 0;
+    padding: 116px 24px 34px;
+    color: var(--paper);
+    background: var(--ink);
+  }
+  .mobile-menu.open { display: block; }
+  .mobile-menu { overflow-y: auto; }
+  section[id] { scroll-margin-top: 84px; }
+  .mobile-menu nav { display: grid; }
+  .mobile-menu a {
+    padding: 17px 0;
+    border-bottom: 1px solid var(--line-light);
+    text-decoration: none;
+    font-size: clamp(29px, 9vw, 44px);
+    line-height: 1;
+    letter-spacing: -.045em;
+  }
+  .mobile-menu small {
+    position: absolute;
+    left: 24px;
+    bottom: 28px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .55;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    color: var(--white);
+    background-color: #29302a;
+    background-image:
+      linear-gradient(90deg, rgba(11, 14, 11, .89) 0%, rgba(11, 14, 11, .65) 45%, rgba(11, 14, 11, .14) 76%, rgba(11, 14, 11, .35) 100%),
+      linear-gradient(180deg, rgba(11, 14, 11, .18) 0%, rgba(11, 14, 11, .08) 54%, rgba(11, 14, 11, .78) 100%),
+      var(--hero-image);
+    background-size: cover;
+    background-position: center;
     overflow: hidden;
   }
-  .cover-image {
+  .hero::before {
+    content: "";
     position: absolute;
     inset: 0;
-    z-index: 0;
+    background:
+      radial-gradient(circle at 83% 18%, rgba(197, 162, 103, .22), transparent 28%),
+      repeating-linear-gradient(90deg, transparent 0 99px, rgba(255,255,255,.025) 99px 100px);
+    pointer-events: none;
   }
-  .cover-image img {
-    width: 100%;
+  .topography {
+    position: absolute;
+    right: -7vw;
+    top: -14vh;
+    width: min(830px, 64vw);
+    height: min(830px, 64vw);
+    color: rgba(250, 248, 243, .24);
+    transform: rotate(8deg);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    width: var(--page);
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 150px 0 116px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(330px, .55fr);
+    gap: 7vw;
+    align-items: end;
+  }
+  .hero-copy { max-width: 880px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 28px;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 31px;
+    height: 1px;
+    background: currentColor;
+  }
+  .hero h1 {
+    margin-bottom: 20px;
+    font-size: clamp(76px, 10vw, 164px);
+    line-height: .79;
+    letter-spacing: -.075em;
+    font-weight: 660;
+  }
+  .hero h1 span {
+    display: block;
+    margin-left: .36em;
+    color: var(--signal);
+    font-size: .58em;
+    letter-spacing: -.055em;
+  }
+  .hero-intro {
+    max-width: 760px;
+    margin: 0;
+    color: rgba(250, 248, 243, .82);
+    font-size: clamp(19px, 1.55vw, 27px);
+    line-height: 1.45;
+    letter-spacing: -.015em;
+  }
+  .hero-thesis {
+    align-self: end;
+    padding: 26px;
+    background: rgba(17, 20, 16, .6);
+    border: 1px solid rgba(250,248,243,.24);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+  }
+  .hero-thesis small {
+    display: block;
+    margin-bottom: 31px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .hero-thesis p {
+    margin-bottom: 24px;
+    font-size: clamp(22px, 2vw, 32px);
+    line-height: 1.13;
+    letter-spacing: -.035em;
+  }
+  .hero-thesis ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 11px;
+  }
+  .hero-thesis li {
+    padding-top: 11px;
+    border-top: 1px solid rgba(250,248,243,.14);
+    font-size: 12px;
+    color: rgba(250,248,243,.7);
+  }
+  .hero-thesis li::before { content: "↳"; margin-right: 9px; color: var(--signal); }
+  .hero-facts {
+    position: absolute;
+    z-index: 3;
+    inset: auto 0 0;
+    border-top: 1px solid rgba(250,248,243,.2);
+    background: rgba(12, 15, 12, .66);
+    backdrop-filter: blur(14px);
+  }
+  .fact-grid {
+    width: var(--page);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .fact {
+    min-height: 82px;
+    padding: 19px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-right: 1px solid rgba(250,248,243,.16);
+  }
+  .fact:first-child { border-left: 1px solid rgba(250,248,243,.16); }
+  .fact strong {
+    color: var(--signal);
+    font-size: 27px;
+    line-height: 1;
+    font-weight: 520;
+    letter-spacing: -.04em;
+  }
+  .fact span {
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.4;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(250,248,243,.62);
+  }
+  .photo-note {
+    position: absolute;
+    z-index: 3;
+    right: 20px;
+    bottom: 96px;
+    writing-mode: vertical-rl;
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: rgba(250,248,243,.45);
+  }
+
+  .section { padding: 126px 0; scroll-margin-top: 78px; }
+  .section-inner { width: var(--page); margin: 0 auto; }
+  .paper { background: var(--paper); color: var(--ink); }
+  .warm { background: var(--paper-2); color: var(--ink); }
+  .dark { background: var(--ink); color: var(--paper); }
+  .section-head {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 44px;
+    margin-bottom: 64px;
+  }
+  .section-index {
+    padding-top: 10px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .55;
+  }
+  .section-title {
+    max-width: 1040px;
+    margin-bottom: 18px;
+    font-size: clamp(46px, 6vw, 92px);
+    line-height: .93;
+    letter-spacing: -.065em;
+    font-weight: 640;
+  }
+  .section-lede {
+    max-width: 820px;
+    margin-bottom: 0;
+    color: rgba(21,24,19,.65);
+    font-size: clamp(17px, 1.5vw, 23px);
+    line-height: 1.48;
+    letter-spacing: -.012em;
+  }
+  .dark .section-lede { color: rgba(243,239,230,.67); }
+
+  .truth-photo {
+    position: relative;
+    min-height: 720px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: #3a453d;
+    box-shadow: var(--shadow);
+  }
+  .truth-photo > img {
+    position: absolute;
+    inset: 0;
     height: 100%;
     object-fit: cover;
-    opacity: 0.55;
+    object-position: center;
   }
-  .cover-content {
-    position: relative;
-    z-index: 1;
-    padding: 60px 80px;
-    max-width: 800px;
+  .truth-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(12,15,12,.78) 0%, rgba(12,15,12,.28) 56%, rgba(12,15,12,.1) 100%);
   }
-  .cover h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 72px;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    line-height: 1.1;
-    margin-bottom: 16px;
+  .truth-panels {
+    position: absolute;
+    z-index: 2;
+    left: 32px;
+    top: 32px;
+    bottom: 32px;
+    width: min(510px, calc(100% - 64px));
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 16px;
   }
-  .cover .subtitle {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--hay);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
+  .truth-panel {
+    padding: 26px;
+    color: var(--white);
+    background: rgba(16,19,15,.76);
+    border: 1px solid rgba(250,248,243,.2);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(14px);
   }
-  .cover .address {
-    font-size: 13px;
-    color: rgba(255,255,255,0.5);
-    letter-spacing: 1px;
-  }
-
-  /* ===== SECTIONS ===== */
-  .section {
-    background: var(--warm-white);
-    padding: 100px 80px;
-    max-width: 100%;
-    page-break-before: always;
-  }
-  .section-dark {
-    background: var(--charcoal);
-    color: #fff;
-  }
-  .section-bone {
-    background: var(--bone);
-  }
-
-  .content {
-    max-width: 720px;
-    margin: 0 auto;
-  }
-
-  h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 42px;
-    font-weight: 700;
-    margin-bottom: 40px;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    line-height: 1.2;
-  }
-  .section-dark h2 {
-    color: var(--hay);
-  }
-
-  h3 {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 12px;
-    margin-top: 48px;
-  }
-  .section-dark h3 {
-    color: var(--bone);
-  }
-
-  p {
-    font-size: 16px;
-    margin-bottom: 24px;
-    color: var(--steel);
-  }
-  .section-dark p {
-    color: rgba(255,255,255,0.8);
-  }
-
-  .lead {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 1.6;
-    color: var(--charcoal);
-    margin-bottom: 40px;
-  }
-  .section-dark .lead {
-    color: rgba(255,255,255,0.9);
-  }
-
-  strong {
-    font-weight: 500;
-    color: var(--charcoal);
-  }
-  .section-dark strong {
-    color: #fff;
-  }
-
-  em {
-    font-style: italic;
-  }
-
-  .callout {
-    font-style: italic;
-    color: var(--accent);
-  }
-  .section-dark .callout {
-    color: var(--hay);
-  }
-
-  .rule {
-    width: 60px;
-    height: 2px;
-    background: var(--hay);
-    margin-bottom: 40px;
-  }
-
-  .quote {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 24px;
-    font-weight: 500;
-    font-style: italic;
-    color: var(--accent);
-    border-left: 3px solid var(--accent);
-    padding-left: 30px;
-    margin: 48px 0;
-    line-height: 1.5;
-  }
-  .section-dark .quote {
-    color: var(--bone);
-    border-left-color: var(--bone);
-  }
-
-  /* ===== IMAGES ===== */
-  .hero-image {
-    width: 100%;
-    margin: 48px 0;
-    position: relative;
-  }
-  .hero-image img {
-    width: 100%;
+  .truth-panel.needs { background: var(--blue); border-color: transparent; }
+  .truth-panel small {
     display: block;
-    border-radius: 2px;
-  }
-  .hero-image .caption {
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 1px;
+    margin-bottom: 20px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .13em;
     text-transform: uppercase;
-    margin-top: 12px;
-    text-align: right;
+    opacity: .72;
   }
-  .section-dark .hero-image .caption {
-    color: rgba(255,255,255,0.4);
+  .truth-panel h3 {
+    margin-bottom: 18px;
+    font-size: clamp(25px, 2.5vw, 40px);
+    line-height: 1;
+    letter-spacing: -.045em;
   }
-
-  .side-by-side {
+  .truth-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin: 48px 0;
+    gap: 9px 16px;
   }
-  .side-by-side img {
-    width: 100%;
-    display: block;
-    border-radius: 2px;
+  .truth-panel li {
+    padding-top: 9px;
+    border-top: 1px solid rgba(250,248,243,.18);
+    font-size: 12px;
+    color: rgba(250,248,243,.76);
   }
-  .side-by-side .caption {
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 1px;
+  .truth-panel li::before { content: "•"; margin-right: 7px; }
+  .truth-conclusion {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+  }
+  .truth-conclusion small {
+    padding-top: 8px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .12em;
     text-transform: uppercase;
-    margin-top: 8px;
+    color: var(--signal);
   }
+  .truth-conclusion p {
+    max-width: 1050px;
+    margin: 0;
+    font-size: clamp(28px, 3.8vw, 56px);
+    line-height: 1.08;
+    letter-spacing: -.045em;
+  }
+  .truth-conclusion strong { font-weight: 610; }
 
-  /* ===== MATERIAL GRID ===== */
-  .material-grid {
+  .interventions { display: grid; gap: 28px; }
+  .intervention {
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 18px 56px rgba(14,16,12,.09);
+  }
+  .intervention-media {
+    position: relative;
+    min-height: 560px;
+    background: var(--ink-3);
+  }
+  .intervention-media.single img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+  }
+  .intervention-media.dual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 620px;
+  }
+  .media-panel {
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+  }
+  .media-panel + .media-panel { border-left: 1px solid rgba(250,248,243,.28); }
+  .media-panel img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media-panel.direction img { object-position: center 46%; }
+  .media-panel.direction .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .35s ease;
+    pointer-events: none;
+  }
+  .media-panel.direction .slide.active { opacity: 1; pointer-events: auto; }
+  .media-panel.direction .slide img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+  .carousel-nav {
+    position: absolute;
+    z-index: 3;
+    left: 16px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    background: rgba(15,18,14,.72);
+    border: 1px solid rgba(250,248,243,.24);
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+  }
+  .carousel-nav button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: var(--white);
+    background: transparent;
+    border: 1px solid rgba(250,248,243,.3);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .carousel-nav button:hover,
+  .carousel-nav button:focus-visible { background: var(--signal); border-color: var(--signal); outline: none; }
+  .carousel-count {
+    min-width: 52px;
+    text-align: center;
+    color: rgba(250,248,243,.85);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+  .media-panel.direction .image-caption { max-width: 60%; text-align: right; }
+  .media-label {
+    position: absolute;
+    z-index: 2;
+    left: 18px;
+    top: 18px;
+    padding: 8px 11px;
+    color: var(--white);
+    background: rgba(15,18,14,.76);
+    border: 1px solid rgba(250,248,243,.24);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+  }
+  .media-label.signal { background: rgba(255,90,31,.95); border-color: transparent; }
+  .image-caption {
+    position: absolute;
+    z-index: 2;
+    right: 16px;
+    bottom: 14px;
+    padding: 7px 9px;
+    color: rgba(250,248,243,.7);
+    background: rgba(15,18,14,.65);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .intervention-body {
+    padding: 34px;
+    display: grid;
+    grid-template-columns: minmax(230px, .68fr) minmax(0, 1fr);
+    gap: 54px;
+  }
+  .intervention-title small {
+    display: block;
+    margin-bottom: 14px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .intervention-title h3 {
+    margin-bottom: 10px;
+    font-size: clamp(36px, 4vw, 62px);
+    line-height: .95;
+    letter-spacing: -.055em;
+  }
+  .intervention-title p {
+    margin: 0;
+    color: rgba(21,24,19,.58);
+    font-size: 13px;
+  }
+  .change-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    margin: 60px 0;
+    gap: 15px;
   }
-  .material-card {
-    padding: 40px 30px;
-    text-align: center;
+  .change-cell {
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line);
   }
-  .material-card .swatch {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    margin: 0 auto 20px;
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-  .material-card .label {
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.5);
-    margin-bottom: 6px;
-  }
-  .material-card .name {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 20px;
-    color: #fff;
-  }
-
-  /* ===== PHASE BLOCK ===== */
-  .phase {
-    border: 1px solid var(--bone);
-    padding: 40px;
-    margin: 40px 0;
-    background: rgba(232,223,209,0.15);
-  }
-  .phase-label {
-    font-size: 11px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 8px;
-    font-weight: 600;
-  }
-  .phase-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 28px;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-  .phase-budget {
-    font-size: 14px;
-    color: var(--muted);
-    margin-bottom: 20px;
-  }
-
-  /* ===== FOOTER ===== */
-  .footer {
-    background: var(--charcoal);
-    padding: 80px;
-    text-align: center;
-    page-break-before: always;
-  }
-  .footer .name {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 24px;
-    color: #fff;
+  .change-cell span {
+    display: block;
     margin-bottom: 12px;
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--signal);
   }
-  .footer .contact {
+  .change-cell p {
+    margin: 0;
+    color: rgba(21,24,19,.67);
+    font-size: 14px;
+  }
+  .intervention-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .intervention.compact .intervention-media { min-height: 430px; }
+  .intervention.compact .intervention-body { grid-template-columns: 1fr; gap: 24px; }
+  .intervention.compact .change-grid { grid-template-columns: 1fr 1fr; }
+  .slat-visual {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,.12), transparent 46%),
+      repeating-linear-gradient(90deg, #a98451 0 8px, #d1ad70 8px 18px, #342d24 18px 22px, #bc955d 22px 31px);
+  }
+  .slat-visual::before {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1px solid rgba(250,248,243,.52);
+    clip-path: polygon(0 38%, 43% 38%, 43% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .slat-visual::after {
+    content: "CEILING / THRESHOLD / RHYTHM";
+    position: absolute;
+    right: 20px;
+    bottom: 18px;
+    color: rgba(250,248,243,.8);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .13em;
+  }
+
+  .code-grid {
+    display: grid;
+    grid-template-columns: .88fr 1.35fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+  .lenses {
+    padding: 30px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-xl);
+  }
+  .lenses h3 {
+    margin-bottom: 38px;
+    font-size: clamp(34px, 4vw, 58px);
+    line-height: .98;
+    letter-spacing: -.055em;
+  }
+  .lens {
+    display: grid;
+    grid-template-columns: 62px 1fr;
+    gap: 20px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line-light);
+  }
+  .lens:first-of-type { border-top: 0; padding-top: 0; }
+  .lens-number {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .lens h4 {
+    margin-bottom: 7px;
+    font-size: 21px;
+    letter-spacing: -.025em;
+  }
+  .lens p {
+    margin: 0;
+    color: rgba(243,239,230,.65);
     font-size: 13px;
-    color: rgba(255,255,255,0.4);
-    letter-spacing: 1px;
   }
-  .footer .tagline {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 18px;
-    font-style: italic;
-    color: var(--hay);
-    margin-top: 40px;
+  .materials-card {
+    padding: 30px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+  }
+  .materials-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 34px;
+  }
+  .materials-head h3 {
+    max-width: 620px;
+    margin: 0;
+    font-size: clamp(34px, 4vw, 58px);
+    line-height: .98;
+    letter-spacing: -.055em;
+  }
+  .materials-head span {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .material-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .material {
+    position: relative;
+    min-height: 190px;
+    padding: 15px;
+    overflow: hidden;
+    color: var(--white);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: flex-end;
+  }
+  .material::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 28%, rgba(12,15,12,.72) 100%);
+  }
+  .material > div { position: relative; z-index: 1; }
+  .material strong { display: block; font-size: 15px; }
+  .material small {
+    display: block;
+    margin-top: 5px;
+    color: rgba(250,248,243,.68);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .mat-oak { background: repeating-linear-gradient(92deg, #a8814c 0 5px, #caa86f 5px 16px, #d4b57d 16px 23px, #a77f4c 23px 28px); }
+  .mat-bone { background: radial-gradient(circle at 25% 20%, rgba(255,255,255,.6), transparent 28%), linear-gradient(135deg, #e8e1d5, #cfc5b6); color: var(--ink); }
+  .mat-bone::after { background: linear-gradient(180deg, transparent 25%, rgba(231,223,209,.9)); }
+  .mat-bone small { color: rgba(21,24,19,.6); }
+  .mat-metal { background: repeating-linear-gradient(90deg, #252b2a 0 4px, #3b4341 4px 11px, #1e2322 11px 15px); }
+  .mat-mirror { background: linear-gradient(125deg, #b5bbb8 0%, #56605e 26%, #1e2524 47%, #a4aaa7 49%, #4d5654 75%, #88918e 100%); }
+  .mat-white { background: linear-gradient(145deg, #fffdf8, #ddd8ce); color: var(--ink); }
+  .mat-white::after { background: linear-gradient(180deg, transparent 25%, rgba(243,239,230,.92)); }
+  .mat-white small { color: rgba(21,24,19,.6); }
+  .mat-maple { background: repeating-linear-gradient(91deg, #c39e64 0 6px, #dfc488 6px 18px, #d2b276 18px 25px, #b99058 25px 29px); }
+  .material-rules {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+  .material-rule {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .material-rule strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .material-rule p { margin: 0; color: rgba(21,24,19,.63); font-size: 13px; }
+  .material-rule.open { background: #efe5d8; border-color: rgba(164,81,50,.26); }
+  .material-rule.open strong { color: var(--rust); }
+
+  .living-section {
+    position: relative;
+    overflow: hidden;
+    color: var(--paper);
+    background: var(--ink);
+  }
+  .living-section::before {
+    content: "";
+    position: absolute;
+    right: -10%;
+    top: 5%;
+    width: 650px;
+    height: 650px;
+    border: 1px solid rgba(243,239,230,.1);
+    border-radius: 48% 52% 56% 44%;
+    box-shadow: 0 0 0 70px rgba(243,239,230,.025), 0 0 0 140px rgba(243,239,230,.018);
+    transform: rotate(18deg);
+  }
+  .living-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, .78fr);
+    gap: 64px;
+    align-items: start;
+  }
+  .living-copy h2 {
+    max-width: 890px;
+    margin-bottom: 24px;
+    font-size: clamp(56px, 7.8vw, 116px);
+    line-height: .87;
+    letter-spacing: -.07em;
+    font-weight: 640;
+  }
+  .living-copy h2 span { color: var(--signal); }
+  .living-copy > p {
+    max-width: 790px;
+    margin-bottom: 38px;
+    color: rgba(243,239,230,.68);
+    font-size: clamp(18px, 1.55vw, 24px);
+  }
+  .accent-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(70px, 1fr));
+    gap: 10px;
+  }
+  .accent {
+    min-height: 118px;
+    padding: 12px;
+    display: flex;
+    align-items: flex-end;
+    border-radius: 14px;
+  }
+  .accent span {
+    color: rgba(250,248,243,.88);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .accent.rust { background: var(--rust); }
+  .accent.oxblood { background: var(--oxblood); }
+  .accent.mustard { background: var(--mustard); }
+  .accent.moss { background: var(--moss); }
+  .accent.blue { background: var(--blue); }
+  .accent.signal { background: var(--signal); }
+  .living-principles {
+    padding: 28px;
+    background: rgba(243,239,230,.06);
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-xl);
+    backdrop-filter: blur(12px);
+  }
+  .living-principles > small {
+    display: block;
+    margin-bottom: 28px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .living-rule {
+    padding: 20px 0;
+    border-top: 1px solid var(--line-light);
+  }
+  .living-rule:first-of-type { padding-top: 0; border-top: 0; }
+  .living-rule h3 { margin-bottom: 7px; font-size: 21px; letter-spacing: -.025em; }
+  .living-rule p { margin: 0; color: rgba(243,239,230,.62); font-size: 13px; }
+  .living-note {
+    margin-top: 28px;
+    padding: 18px;
+    background: var(--signal);
+    color: var(--ink);
+    border-radius: var(--radius-md);
+  }
+  .living-note strong {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+  .living-note p { margin: 0; font-size: 15px; line-height: 1.35; }
+
+  .scope-grid {
+    display: grid;
+    grid-template-columns: 1.18fr .91fr .91fr;
+    gap: 18px;
+  }
+  .scope-card {
+    min-height: 500px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+  }
+  .scope-card.core { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+  .scope-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 42px;
+  }
+  .scope-head span {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .scope-state {
+    padding: 7px 9px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    opacity: .65;
+  }
+  .scope-card h3 {
+    margin-bottom: 14px;
+    font-size: clamp(31px, 3.2vw, 48px);
+    line-height: .98;
+    letter-spacing: -.05em;
+  }
+  .scope-card > p { margin-bottom: 28px; color: rgba(21,24,19,.6); font-size: 13px; }
+  .scope-card.core > p { color: rgba(243,239,230,.62); }
+  .scope-list { margin: auto 0 0; padding: 0; list-style: none; }
+  .scope-list li {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .core .scope-list li { border-color: var(--line-light); }
+  .scope-list li::before { content: "↳"; margin-right: 9px; color: var(--signal); }
+  .core .scope-list li::before { color: var(--signal); }
+  .budget-band {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+  }
+  .budget-cell { padding: 24px; border-right: 1px solid var(--line); }
+  .budget-cell:last-child { border-right: 0; }
+  .budget-cell small {
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: rgba(21,24,19,.53);
+  }
+  .budget-cell strong {
+    display: block;
+    margin-bottom: 7px;
+    font-size: clamp(24px, 2.5vw, 38px);
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+  .budget-cell p { margin: 0; color: rgba(21,24,19,.62); font-size: 12px; }
+  .guardrail-band {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .guardrail {
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .guardrail.protected { color: var(--rust); border-color: rgba(164,81,50,.36); background: rgba(164,81,50,.06); }
+
+  .path-layout {
+    display: grid;
+    grid-template-columns: .72fr 1.28fr;
+    gap: 82px;
+    align-items: start;
+  }
+  .path-sticky { position: sticky; top: 116px; }
+  .path-sticky h2 {
+    margin-bottom: 20px;
+    font-size: clamp(50px, 6.2vw, 88px);
+    line-height: .92;
+    letter-spacing: -.065em;
+  }
+  .path-sticky p { color: rgba(243,239,230,.65); font-size: 16px; }
+  .now-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 9px 12px;
+    border: 1px solid var(--line-light);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .now-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); }
+  .path-list { position: relative; }
+  .path-list::before {
+    content: "";
+    position: absolute;
+    left: 21px;
+    top: 28px;
+    bottom: 28px;
+    width: 1px;
+    background: var(--line-light);
+  }
+  .path-step {
+    position: relative;
+    padding: 0 0 44px 76px;
+  }
+  .path-step:last-child { padding-bottom: 0; }
+  .path-node {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(243,239,230,.3);
+    border-radius: 50%;
+    background: var(--ink);
+    font-family: var(--mono);
+    font-size: 8px;
+  }
+  .path-step.current .path-node { color: var(--ink); background: var(--signal); border-color: var(--signal); }
+  .path-step small {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--signal);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+  .path-step h3 {
+    margin-bottom: 8px;
+    font-size: clamp(25px, 2.8vw, 39px);
+    line-height: 1;
+    letter-spacing: -.045em;
+  }
+  .path-step p { max-width: 720px; margin: 0; color: rgba(243,239,230,.61); font-size: 14px; }
+  .path-principle {
+    margin-top: 50px;
+    padding: 24px;
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-lg);
+    color: rgba(243,239,230,.68);
+    font-size: 14px;
+  }
+  .path-principle strong { color: var(--paper); }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .work-card {
+    min-height: 330px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--white);
+  }
+  .work-card small {
+    display: block;
+    margin-bottom: 50px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .work-card h3 { margin-bottom: 12px; font-size: 30px; line-height: 1; letter-spacing: -.045em; }
+  .work-card p { margin: auto 0 0; color: rgba(21,24,19,.62); font-size: 14px; }
+  .decision-note {
+    margin-top: 20px;
+    padding: 25px 28px;
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    color: var(--paper);
+    background: var(--ink);
+    border-radius: var(--radius-lg);
+  }
+  .decision-note small {
+    padding-top: 4px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .decision-note p { margin: 0; font-size: 16px; color: rgba(243,239,230,.7); }
+
+  .finale {
+    position: relative;
+    scroll-margin-top: 78px;
+    padding: 120px 0;
+    overflow: hidden;
+    color: var(--paper);
+    background: linear-gradient(120deg, #1d2c23, #121510 68%);
+  }
+  .finale::before {
+    content: "";
+    position: absolute;
+    right: -140px;
+    top: -170px;
+    width: 720px;
+    height: 720px;
+    border: 1px solid rgba(243,239,230,.12);
+    border-radius: 44% 56% 47% 53%;
+    box-shadow: 0 0 0 65px rgba(243,239,230,.025), 0 0 0 130px rgba(243,239,230,.018), 0 0 0 195px rgba(243,239,230,.012);
+    transform: rotate(22deg);
+  }
+  .finale-inner { position: relative; z-index: 1; width: var(--page); margin: 0 auto; }
+  .finale small {
+    display: block;
+    margin-bottom: 22px;
+    color: var(--signal);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .finale h2 {
+    max-width: 1050px;
+    margin-bottom: 22px;
+    font-size: clamp(58px, 8vw, 120px);
+    line-height: .87;
+    letter-spacing: -.07em;
+  }
+  .finale h2 span { color: var(--signal); }
+  .finale > .finale-inner > p {
+    max-width: 810px;
+    color: rgba(243,239,230,.68);
+    font-size: clamp(18px, 1.6vw, 24px);
+  }
+  .input-grid {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .input-card {
+    min-height: 210px;
+    padding: 22px;
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius-lg);
+    background: rgba(243,239,230,.04);
+  }
+  .input-card span {
+    display: block;
+    margin-bottom: 37px;
+    color: var(--signal);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+  .input-card h3 { margin-bottom: 8px; font-size: 24px; letter-spacing: -.035em; }
+  .input-card p { margin: 0; color: rgba(243,239,230,.58); font-size: 13px; }
+  .finale-actions { margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .button {
+    min-height: 50px;
+    padding: 0 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    text-decoration: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 760;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    transition: transform .18s ease, background .18s ease, color .18s ease;
+  }
+  .button:hover { transform: translateY(-2px); }
+  .button.primary { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+  .button.secondary { color: var(--paper); }
+
+  .footer { padding: 30px 0; color: var(--paper); background: var(--ink); border-top: 1px solid var(--line-light); }
+  .footer-inner {
+    width: var(--page);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 22px;
+  }
+  .footer-brand { display: inline-flex; align-items: center; gap: 11px; font-size: 12px; letter-spacing: .11em; text-transform: uppercase; }
+  .footer-center { text-align: center; font-family: var(--mono); font-size: 8px; letter-spacing: .09em; text-transform: uppercase; color: rgba(243,239,230,.5); }
+  .footer-right { text-align: right; font-family: var(--mono); font-size: 7px; line-height: 1.6; letter-spacing: .07em; text-transform: uppercase; color: rgba(243,239,230,.38); }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 1180px) {
+    :root { --page: min(100% - 40px, 1220px); }
+    .desktop-nav { gap: 18px; }
+    .status { display: none; }
+    .hero-inner { grid-template-columns: 1fr .52fr; gap: 40px; }
+    .hero h1 { font-size: clamp(72px, 11vw, 132px); }
+    .code-grid { grid-template-columns: 1fr; }
+    .lenses { display: grid; grid-template-columns: .82fr 1.18fr; gap: 28px; }
+    .lenses h3 { margin: 0; }
+    .living-grid { grid-template-columns: 1fr; }
+    .living-principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .living-principles > small, .living-note { grid-column: 1 / -1; }
+    .living-rule { border-top: 0; border-left: 1px solid var(--line-light); padding: 0 0 0 20px; }
+    .scope-grid { grid-template-columns: 1.15fr .85fr; }
+    .scope-card:last-child { grid-column: 1 / -1; min-height: auto; }
+    .scope-card:last-child .scope-list { display: grid; grid-template-columns: repeat(2,1fr); column-gap: 28px; }
+    .path-layout { gap: 54px; }
   }
 
-  /* ===== PRINT ===== */
+  @media (max-width: 900px) {
+    :root { --page: calc(100vw - 32px); }
+    .desktop-nav { display: none; }
+    .menu-button { display: inline-flex; }
+    .site-header.scrolled .brand-sub { display: none; }
+    .hero-inner { grid-template-columns: 1fr; align-content: end; padding-top: 132px; padding-bottom: 140px; }
+    .hero-thesis { max-width: 540px; }
+    .topography { width: 760px; height: 760px; opacity: .75; right: -360px; }
+    .photo-note { display: none; }
+    .section { padding: 96px 0; }
+    .section-head { grid-template-columns: 1fr; gap: 18px; margin-bottom: 44px; }
+    .section-index { padding: 0; }
+    .truth-photo { min-height: 850px; }
+    .truth-photo::after { background: linear-gradient(180deg, rgba(12,15,12,.25), rgba(12,15,12,.68)); }
+    .truth-panels { left: 20px; right: 20px; top: auto; bottom: 20px; width: auto; grid-template-rows: auto; }
+    .truth-conclusion { grid-template-columns: 1fr; gap: 12px; }
+    .intervention-media.dual { grid-template-columns: 1fr 1fr; min-height: 560px; }
+    .intervention-body { grid-template-columns: 1fr; gap: 28px; }
+    .change-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .intervention-pair { grid-template-columns: 1fr; }
+    .material-list { grid-template-columns: repeat(2, 1fr); }
+    .lenses { display: block; }
+    .lenses h3 { margin-bottom: 38px; }
+    .accent-row { grid-template-columns: repeat(3, 1fr); }
+    .scope-grid { grid-template-columns: 1fr; }
+    .scope-card:last-child { grid-column: auto; }
+    .budget-band { grid-template-columns: 1fr 1fr; }
+    .budget-cell:last-child { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+    .budget-cell:nth-child(2) { border-right: 0; }
+    .path-layout { grid-template-columns: 1fr; }
+    .path-sticky { position: static; }
+    .work-grid { grid-template-columns: 1fr; }
+    .work-card { min-height: 250px; }
+    .work-card small { margin-bottom: 34px; }
+    .decision-note { grid-template-columns: 1fr; gap: 10px; }
+    .input-grid { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; text-align: left; }
+    .footer-center, .footer-right { text-align: left; }
+  }
+
+  @media (max-width: 620px) {
+    :root { --page: calc(100vw - 24px); }
+    .header-inner { height: 68px; }
+    .brand { min-width: 0; }
+    .brand-sub { display: none; }
+    .hero { min-height: 780px; background-position: 61% center; }
+    .hero-inner { min-height: 780px; padding: 116px 0 126px; align-content: end; }
+    .hero h1 { font-size: clamp(66px, 21vw, 92px); }
+    .hero h1 span { margin-left: .07em; font-size: .54em; }
+    .hero-intro { font-size: 18px; }
+    .hero-thesis { padding: 20px; }
+    .hero-thesis p { font-size: 25px; }
+    .hero-facts { position: relative; overflow: visible; }
+    .fact-grid { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fact { min-height: 74px; padding: 15px 18px; }
+    .section { padding: 76px 0; }
+    .section-title { font-size: clamp(43px, 14vw, 62px); }
+    .truth-photo { min-height: 900px; border-radius: 24px; }
+    .truth-photo > img { object-position: 63% center; }
+    .truth-panels { left: 12px; right: 12px; bottom: 12px; gap: 10px; }
+    .truth-panel { padding: 20px; }
+    .truth-panel ul { grid-template-columns: 1fr; gap: 5px; }
+    .truth-panel li { padding-top: 6px; }
+    .interventions { gap: 16px; }
+    .intervention { border-radius: 24px; }
+    .intervention-media.dual { grid-template-columns: 1fr; min-height: auto; }
+    .media-panel { min-height: 440px; }
+    .media-panel + .media-panel { border-left: 0; border-top: 1px solid rgba(250,248,243,.28); }
+    .intervention-media.single { min-height: 430px; }
+    .media-panel.direction .image-caption { max-width: none; left: 16px; right: 16px; bottom: 62px; text-align: left; }
+    .intervention-body { padding: 24px 20px; }
+    .change-grid, .intervention.compact .change-grid { grid-template-columns: 1fr; }
+    .material-list { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .material { min-height: 150px; }
+    .materials-card, .lenses { padding: 20px; border-radius: 24px; }
+    .materials-head { display: block; }
+    .materials-head span { display: inline-flex; margin-top: 16px; }
+    .material-rules { grid-template-columns: 1fr; }
+    .living-copy h2 { font-size: clamp(56px, 17vw, 82px); }
+    .accent-row { grid-template-columns: repeat(2, 1fr); }
+    .accent { min-height: 102px; }
+    .living-principles { display: block; padding: 22px; }
+    .living-rule { border-left: 0; border-top: 1px solid var(--line-light); padding: 18px 0; }
+    .living-rule:first-of-type { border-top: 0; padding-top: 0; }
+    .scope-card { min-height: auto; padding: 22px; border-radius: 24px; }
+    .scope-card:last-child .scope-list { display: block; }
+    .budget-band { grid-template-columns: 1fr; }
+    .budget-cell, .budget-cell:nth-child(2) { border-right: 0; border-bottom: 1px solid var(--line); }
+    .budget-cell:last-child { grid-column: auto; border-top: 0; border-bottom: 0; }
+    .path-step { padding-left: 62px; }
+    .path-list::before { left: 18px; }
+    .path-node { width: 37px; height: 37px; }
+    .finale { padding: 88px 0; }
+    .finale h2 { font-size: clamp(53px, 16vw, 76px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .button { transition: none; }
+  }
+
   @media print {
-    .cover { min-height: auto; height: 100vh; }
-    .section { padding: 60px 60px; page-break-inside: avoid; }
-    body { font-size: 14px; }
-  }
-
-  @media (max-width: 768px) {
-    .cover-content { padding: 40px 30px; }
-    .cover h1 { font-size: 42px; }
-    .section { padding: 60px 30px; }
-    h2 { font-size: 32px; }
-    .side-by-side { grid-template-columns: 1fr; }
-    .material-grid { grid-template-columns: 1fr; }
+    @page { size: A4; margin: 12mm; }
+    :root { --page: 100%; }
+    html, body { width: 100%; overflow: visible; }
+    body.menu-open { overflow: visible; }
+    .hero-facts { position: relative; }
+    .fact-grid { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .carousel-nav { display: none; }
+    .media-panel.direction { display: grid; grid-template-columns: 1fr 1fr; min-height: auto; overflow: visible; }
+    .media-panel.direction .slide { position: relative; opacity: 1; transition: none; visibility: visible; min-height: 240px; }
+    .media-panel.direction .slide img { position: static; height: auto; }
+    .media-panel.direction .image-caption { position: static; max-width: none; padding: 8px; background: var(--ink); }
+    .media-panel.direction > .media-label { display: none; }
+    .intervention-media.dual { display: block; }
+    .intervention-media .media-panel:first-child { min-height: 280px; }
+    .intervention { break-inside: auto !important; }
+    .slide { break-inside: avoid; }
+    .site-header, .scroll-progress, .mobile-menu, .finale-actions { display: none !important; }
+    .hero { min-height: 245mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .hero-inner { min-height: 225mm; }
+    .section, .finale { padding: 55px 0; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .reveal { opacity: 1; transform: none; }
+    .path-sticky { position: static; }
+    .truth-photo, .intervention, .scope-card, .work-card { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
+<div class="scroll-progress" aria-hidden="true"></div>
 
-<!-- ===== COVER ===== -->
-<div class="cover">
-  <div class="cover-image">
-    <img src="images/cover-exterior.webp" alt="The Anchor House at twilight">
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="Anchor House home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-copy">
+        <span class="brand-title">Anchor House</span>
+        <span class="brand-sub">Normandy Park / Washington</span>
+      </span>
+    </a>
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a href="#brief">Brief</a>
+      <a href="#interventions">House</a>
+      <a href="#code">Code</a>
+      <a href="#living">Living layer</a>
+      <a href="#scope">Scope</a>
+      <a href="#path">Path</a>
+    </nav>
+    <span class="status"><i></i>Canonical brief / Sep 2026</span>
+    <button class="menu-button" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false"><span></span></button>
   </div>
-  <div class="cover-content">
-    <div class="subtitle">Design Manifesto &mdash; April 2026</div>
-    <h1>The Anchor<br>House</h1>
-    <div class="address">18136 Riviera Place SW &middot; Normandy Park, WA 98166</div>
-  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <nav aria-label="Mobile navigation">
+    <a href="#brief">Brief</a>
+    <a href="#interventions">Existing → intended</a>
+    <a href="#code">Design code</a>
+    <a href="#living">Living layer</a>
+    <a href="#scope">Scope</a>
+    <a href="#path">Path</a>
+  </nav>
+  <small>Anchor House / Canonical working brief / September 2026</small>
 </div>
 
-<!-- ===== THE TRUTH ===== -->
-<div class="section">
-  <div class="content">
-    <div class="rule"></div>
-    <h2>The Truth About This House</h2>
-    <p class="lead">This house has extraordinary bones. A double-height glass curtain wall framing Puget Sound sunsets. Three livable levels carved into a hillside. Vertical volume that rivals anything you&rsquo;d find in a Dwell feature. At dusk, it glows from within like a lantern in the forest.</p>
-    <p>It also has a confused soul.</p>
-    <p>The 1991 builder took genuinely ambitious architectural moves and dressed them in the decorative language of the era: lattice grid railings, stepped &ldquo;wedding cake&rdquo; drywall soffits that soften every corner into mush, a stacked ledgestone accent wall that reads &ldquo;hotel lobby,&rdquo; and a boxy traditional fireplace mantel sitting right at the heart of the home&rsquo;s most important spatial moment. Subsequent owners layered on gray faux-wood vinyl flooring, a glossy dark kitchen with pure flipper energy, and chrome hardware with no point of view.</p>
-    <p>(Worth noting: the glass block elements, particularly the curved wall in the laundry, are structurally interesting and dated enough to be cool. We&rsquo;re keeping those. They become conversation pieces, not problems, once the surrounding materials are elevated.)</p>
-    <div class="quote">We are not remodeling this house. We are performing an architectural excavation.</div>
-    <p>We&rsquo;re removing every layer of confused stylistic decision to expose the spatial logic that was always there, then inserting a precise, limited vocabulary of honest materials that give the house a coherent identity for the first time in its life.</p>
-  </div>
-  <div class="content">
-    <div class="hero-image">
-      <img src="images/glass-wall-interior.webp" alt="Living room with double-height glass wall overlooking Puget Sound">
-      <div class="caption">The double-height glass wall &mdash; the soul of the house, currently undermined by its surroundings</div>
-    </div>
-  </div>
-</div>
+<main>
+  <section class="hero" id="top">
+    <svg class="topography" viewBox="0 0 800 800" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M83 410c31-94 19-183 103-232 82-49 150-5 208-65 65-68 195-35 253 41 62 82 6 164 61 237 55 73-4 195-91 236-94 45-172-16-259 27-91 45-203 23-254-59-45-73-43-128-21-185Z"/>
+        <path d="M112 412c27-79 18-156 89-199 70-42 128-5 179-56 58-57 167-31 217 34 53 69 7 140 53 203 46 63-4 165-78 201-81 38-148-14-221 23-77 38-173 20-218-50-38-62-36-109-21-156Z"/>
+        <path d="M144 413c22-63 16-126 72-161 57-35 104-4 145-46 48-47 135-27 176 27 43 56 8 114 43 165 36 51-3 135-63 164-65 31-120-12-179 18-62 31-140 17-176-40-30-50-29-88-18-127Z"/>
+        <path d="M177 414c18-48 13-97 55-124 44-28 80-3 111-36 38-36 104-21 136 21 33 43 7 87 33 126 27 39-2 104-48 127-50 24-92-9-137 14-47 24-107 13-134-31-23-38-22-68-16-97Z"/>
+        <path d="M213 414c12-33 10-67 36-85 29-19 53-2 73-25 27-25 70-15 92 15 23 29 6 58 21 86 17 27-1 70-32 86-34 17-61-6-91 9-31 17-72 9-90-22-15-26-15-46-9-64Z"/>
+      </g>
+    </svg>
 
-<!-- ===== THE AESTHETIC ===== -->
-<div class="section section-dark">
-  <div class="content">
-    <div class="rule"></div>
-    <h2>The Aesthetic</h2>
-    <p class="lead"><strong class="callout">Modern warmth in the wild.</strong> That&rsquo;s the shorthand. Architecturally daring but grounded. Not cold, not slick, not performing minimalism. Natural materials that age honestly. Bold but intentional color. Interiors filled with objects that are handmade, sculptural, or genuinely interesting. A home that belongs to its landscape while expressing a distinct creative personality.</p>
-
-    <h3>Sea Ranch = The Macro</h3>
-    <p>Embrace the volume. Honor the view. Don&rsquo;t fight the drama of the glass wall. This house is perched above the Sound and surrounded by trees. The architecture should amplify that, not compete with it. At twilight, the house should glow from inside while the trees press against it from outside. That tension is the point.</p>
-
-    <h3>Japandi = The Micro</h3>
-    <p>Every line is intentional. Every transition is considered. Nothing is arbitrary. Scandinavian restraint with warmth: clean but not sterile, calm but not empty. This energy governs the details: how a floor meets a wall, how a slat pattern terminates, how a doorway frames what&rsquo;s beyond it.</p>
-
-    <h3>Schoolhouse Electric = The Release Valve</h3>
-    <p>The oxblood powder room. The rust velvet upholstery. The industrial cylindrical hood. The orange faucet that makes someone stop and grin. Without this energy, the restraint calcifies into preciousness. This house needs moments that are weird, playful, and unapologetically bold. <span class="callout">Your house needs more weird stuff.</span> We believe that.</p>
-  </div>
-</div>
-
-<!-- ===== MATERIAL LANGUAGE ===== -->
-<div class="section section-dark">
-  <div class="content">
-    <div class="rule"></div>
-    <h2>The Material Language</h2>
-    <p class="lead"><strong class="callout">One wood. One tone. One metal. One geometry.</strong> That&rsquo;s the discipline. Everything flows from four material commitments.</p>
-  </div>
-  <div class="material-grid" style="max-width: 900px; margin: 40px auto;">
-    <div class="material-card">
-      <div class="swatch" style="background: #C4A35A;"></div>
-      <div class="label">The Ground</div>
-      <div class="name">White Oak<br>&ldquo;Hay &amp; Wheat&rdquo;</div>
-    </div>
-    <div class="material-card">
-      <div class="swatch" style="background: #D5CABA;"></div>
-      <div class="label">The Anchor</div>
-      <div class="name">Microcement<br>&ldquo;Bone&rdquo;</div>
-    </div>
-    <div class="material-card">
-      <div class="swatch" style="background: #2A2A2A; border: 1px solid #444;"></div>
-      <div class="label">The Hardware</div>
-      <div class="name">Blackened Steel<br>Buster + Punch</div>
-    </div>
-  </div>
-  <div class="content">
-    <h3>The Vertical Language: &ldquo;Ship&rsquo;s Bones&rdquo;</h3>
-    <p>Vertical white oak slats are the repeating architectural motif that ties the house together: dining room, master bath, and eventually theater. They&rsquo;re not decoration. They&rsquo;re the structural rhythm of the home, the way a ship&rsquo;s ribs give a hull its shape.</p>
-    <h3>The Rule</h3>
-    <p><strong>No bronze. No brass. No chrome. No exceptions.</strong> All fixtures, switches, pulls, and handles are dark, matte, and knurled. Industrial precision without coldness.</p>
-    <h3>The Latent Material: Corten Steel</h3>
-    <p>Not in the current scope, but deeply present in our design instinct. Weathered steel, a material that ages rather than degrades, is the missing thread between the blackened hardware and the warm wood. We&rsquo;re open to it showing up: an exterior accent, a custom hood detail, a shelving bracket. It belongs in this house&rsquo;s future.</p>
-  </div>
-</div>
-
-<!-- ===== THE TOTEM ===== -->
-<div class="section section-bone">
-  <div class="content">
-    <div class="rule"></div>
-    <h2>The Interventions</h2>
-    <h3>Phase 1 &middot; Core Identity</h3>
-
-    <h2 style="font-size: 32px; margin-top: 40px;">1. The Totem</h2>
-    <p class="lead">The living/dining pivot. The center of gravity. The thing that gives this house its name.</p>
-  </div>
-  <div class="content">
-    <div class="side-by-side">
-      <div>
-        <img src="images/fireplace-current.webp" alt="Current boxy fireplace">
-        <div class="caption">Current: boxy mantel, drywall columns, no spatial purpose</div>
+    <div class="hero-inner">
+      <div class="hero-copy reveal visible">
+        <div class="eyebrow">A 1991 PNW contemporary / re-authored</div>
+        <h1>Anchor<span>House.</span></h1>
+        <p class="hero-intro">Modern warmth in the wild. Preserve the bold spatial bones. Remove the layers that blur them. Build one precise, tactile, playful home around the land, the Sound, and the life inside.</p>
       </div>
-      <div>
-        <img src="images/totem-concept.jpg" alt="Totem concept render">
-        <div class="caption">Concept render &mdash; directional, not prescriptive</div>
+
+      <aside class="hero-thesis reveal visible">
+        <small>Project thesis</small>
+        <p>The house is not the problem. Its accumulated layers are.</p>
+        <ul>
+          <li>Protect volume, glass, view, stair, and useful oddities.</li>
+          <li>Replace visual noise with a disciplined material language.</li>
+          <li>Let furniture, art, textiles, and objects carry the surprise.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="photo-note">Existing Anchor House / exterior reference</div>
+    <div class="hero-facts">
+      <div class="fact-grid">
+        <div class="fact"><strong>1991</strong><span>Original<br>construction</span></div>
+        <div class="fact"><strong>03</strong><span>Hillside<br>levels</span></div>
+        <div class="fact"><strong>2×</strong><span>Double-height<br>glass wall</span></div>
+        <div class="fact"><strong>W</strong><span>Puget Sound<br>outlook</span></div>
       </div>
     </div>
-    <p>The existing fireplace is a boxy, mantel-framed traditional surround with drywall columns. It&rsquo;s the single worst offender in the house. It sits at the most important spatial moment and contributes nothing.</p>
-    <p><strong>The replacement:</strong> A floor-to-ceiling sculptural cylinder in hand-troweled microcement, continuous and uninterrupted, piercing through the loft line to the vaulted ceiling above. Ribbed or fluted to catch light. Warm &ldquo;bone&rdquo; tone. Fire visible from both living and dining sides.</p>
-  </div>
-</div>
+  </section>
 
-<!-- ===== MORE INTERVENTIONS ===== -->
-<div class="section">
-  <div class="content">
-    <h2 style="font-size: 32px;">2. The Foundation</h2>
-    <p>Select grade white oak throughout the entire main floor. Fix the subfloor dip near the current fireplace. And the unglamorous move that pays the biggest dividends: remove the &ldquo;wedding cake&rdquo; drywall steps throughout the house. Corners become square. Lines become clean. Deceptively simple work with outsized visual impact.</p>
+  <section class="section paper" id="brief">
+    <div class="section-inner">
+      <div class="section-head reveal">
+        <div class="section-index">01 / The brief</div>
+        <div>
+          <h2 class="section-title">What the house is.<br>What the project does.</h2>
+          <p class="section-lede">The architecture already supplies drama: a three-level hillside section, a double-height glass wall, and a real relationship to Puget Sound. The work is to make that intelligence legible again.</p>
+        </div>
+      </div>
 
-    <h2 style="font-size: 32px; margin-top: 60px;">3. The Workshop (Kitchen)</h2>
-  </div>
-  <div class="content">
-    <div class="hero-image">
-      <img src="images/kitchen-current.webp" alt="Current kitchen">
-      <div class="caption">Current kitchen &mdash; functional but lacks material intention</div>
+      <div class="truth-photo reveal">
+        <img src="/projects/house/images/glass-wall-interior.webp" alt="Existing double-height glass wall facing Puget Sound" fetchpriority="high">
+        <div class="truth-panels">
+          <article class="truth-panel">
+            <small>What is already right</small>
+            <h3>Exceptional bones.</h3>
+            <ul>
+              <li>Three hillside levels</li>
+              <li>Double-height glass</li>
+              <li>Sound-facing orientation</li>
+              <li>Open maple stair</li>
+              <li>Glass-block laundry wall</li>
+              <li>Real vertical volume</li>
+            </ul>
+          </article>
+          <article class="truth-panel needs">
+            <small>What needs to change</small>
+            <h3>Too many competing layers.</h3>
+            <ul>
+              <li>Boxy fireplace surround</li>
+              <li>Stepped drywall soffits</li>
+              <li>Fragmented floor language</li>
+              <li>Visible trim and doors</li>
+              <li>Ledgestone dining wall</li>
+              <li>Unresolved bath and ceilings</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <div class="truth-conclusion reveal">
+        <small>The design response</small>
+        <p><strong>Preserve the bones.</strong> Remove the noise. Introduce one coherent architectural system, then let lived-in color and texture make it human.</p>
+      </div>
     </div>
-    <p><strong>The strategy is &ldquo;The IKEA Hack.&rdquo;</strong> Standard SEKTION cabinet boxes fitted with custom plywood fronts in a Kerf style. Maximum visual impact through intelligent constraint.</p>
-    <p><strong>Layout:</strong> Refrigerator relocates to the back wall to unblock visual flow. A cylindrical &ldquo;tube&rdquo; hood suspends from the ceiling as a sculptural industrial element, not an appliance.</p>
-    <p><strong>Finishes:</strong> Two-tone color strategy. Natural birch uppers (warm, unpainted) vs. matte Schoolhouse Green or Slate lowers. Countertops in white Richlite: soft, matte, warm. Not stone. Not quartz. Paper.</p>
+  </section>
 
-    <h2 style="font-size: 32px; margin-top: 60px;">4. The Refractor (Dining Wall)</h2>
-  </div>
-  <div class="content">
-    <div class="hero-image">
-      <img src="images/dining-ledgestone.webp" alt="Current dining room">
-      <div class="caption">Current: stacked ledgestone accent wall with oversized mirror</div>
+  <section class="section warm" id="interventions">
+    <div class="section-inner">
+      <div class="section-head reveal">
+        <div class="section-index">02 / Existing → Intended</div>
+        <div>
+          <h2 class="section-title">Every move answers<br>the house, not a trend.</h2>
+          <p class="section-lede">These are the primary transformations. “Direction” means design intent. It does not mean final geometry, specification, engineering, or price.</p>
+        </div>
+      </div>
+
+      <div class="interventions">
+        <article class="intervention reveal">
+          <div class="intervention-media dual">
+            <div class="media-panel">
+              <img src="/projects/house/images/fireplace-current.webp" alt="Existing boxy fireplace at the center of the living and dining space" loading="lazy">
+              <span class="media-label">Existing condition</span>
+              <span class="image-caption">Reference photograph</span>
+            </div>
+            <div class="media-panel direction" data-carousel>
+              <div class="slide active">
+                <img src="/projects/house/images/concept-e03e3b59d65b.jpg" alt="Cylinder hearth concept with three-sided fire and green swivel chairs" loading="lazy">
+                <span class="image-caption">Cylinder hearth / three-sided fire / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-9453fa39765a.jpg" alt="Low linear hearth concept with navy sectional and orange tables" loading="lazy">
+                <span class="image-caption">Linear hearth / navy sectional / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-e7a046013a7c.jpg" alt="Linear hearth concept with pale blue armchairs and cream sofa" loading="lazy">
+                <span class="image-caption">Linear hearth / pale blue chairs / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-6fc7fdc7d5db.jpg" alt="Linear hearth concept with moss green sofa" loading="lazy">
+                <span class="image-caption">Linear hearth / moss sofa / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-7d2b5fb7430f.jpg" alt="Linear hearth concept with espresso sofa and yellow cushion" loading="lazy">
+                <span class="image-caption">Linear hearth / espresso sofa / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-14af3e425cef.jpg" alt="Cylinder mast concept with rounded plinth, see-through linear fire, rust sofa" loading="lazy">
+                <span class="image-caption">Mast + rounded plinth / see-through fire / AI concept / not measured</span>
+              </div>
+              <span class="media-label signal">Directional concepts</span>
+              <div class="carousel-nav">
+                <button type="button" data-prev aria-label="Previous concept">←</button>
+                <span class="carousel-count" aria-live="polite">1 / 6</span>
+                <button type="button" data-next aria-label="Next concept">→</button>
+              </div>
+            </div>
+          </div>
+          <div class="intervention-body">
+            <div class="intervention-title">
+              <small>Intervention 01 / Center of gravity</small>
+              <h3>The Mast</h3>
+              <p>The living and dining pivot.</p>
+            </div>
+            <div class="change-grid">
+              <div class="change-cell"><span>What is</span><p>A traditional, mantel-framed fireplace with drywall columns at the house’s most important spatial moment.</p></div>
+              <div class="change-cell"><span>What changes</span><p>Remove the visual bulk and make the vertical volume work harder. Use warm bone microcement as the calm, mineral anchor.</p></div>
+              <div class="change-cell"><span>What must be resolved</span><p>Actual geometry, scale, fire visibility, structure, venting, detailing, and constructability inside the measured model.</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="intervention reveal">
+          <div class="intervention-media dual">
+            <div class="media-panel">
+              <img src="/projects/house/images/kitchen-current.webp" alt="Existing kitchen condition" loading="lazy">
+              <span class="media-label">Existing condition</span>
+              <span class="image-caption">Reference photograph</span>
+            </div>
+            <div class="media-panel direction" data-carousel>
+              <div class="slide active">
+                <img src="/projects/house/images/concept-7bfd51ebbb72.jpg" alt="Kitchen concept with blue plywood fronts, oak uppers, and an open orange cubby" loading="lazy">
+                <span class="image-caption">Blue fronts / orange cubby / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-3dba205a6cd7.jpg" alt="Kitchen concept with oak fronts and peach mosaic tile" loading="lazy">
+                <span class="image-caption">Oak fronts / peach mosaic / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-682479a001e9.jpg" alt="Kitchen concept with sage green fronts, oak uppers, and an open orange cubby" loading="lazy">
+                <span class="image-caption">Sage fronts / orange cubby / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-b464250ead72.jpg" alt="Kitchen concept with deep teal fronts, oak uppers, moss subway tile, and rust stools" loading="lazy">
+                <span class="image-caption">Teal fronts / moss tile / rust stools / AI concept / not measured</span>
+              </div>
+              <span class="media-label signal">Directional concepts</span>
+              <div class="carousel-nav">
+                <button type="button" data-prev aria-label="Previous concept">←</button>
+                <span class="carousel-count" aria-live="polite">1 / 4</span>
+                <button type="button" data-next aria-label="Next concept">→</button>
+              </div>
+            </div>
+          </div>
+          <div class="intervention-body">
+            <div class="intervention-title">
+              <small>Intervention 02 / Daily engine</small>
+              <h3>Kitchen</h3>
+              <p>Core scope. Cabinet and appliance strategy remain design work.</p>
+            </div>
+            <div class="change-grid">
+              <div class="change-cell"><span>What is</span><p>Functional, but visually fragmented and disconnected from the house’s strongest architectural moves.</p></div>
+              <div class="change-cell"><span>What it becomes</span><p>A calm, hard-working family kitchen with clearer circulation, disciplined storage, and continuity with the main floor.</p></div>
+              <div class="change-cell"><span>What must be resolved</span><p>Front color and species, peninsula versus island, counter material, appliance package, and the glass-block relationship inside the measured plan.</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="intervention reveal">
+          <div class="intervention-media dual">
+            <div class="media-panel">
+              <img src="/projects/house/images/dining-ledgestone.webp" alt="Existing dining wall with stacked ledgestone and mirror" loading="lazy">
+              <span class="media-label">Existing condition</span>
+              <span class="image-caption">Reference photograph</span>
+            </div>
+            <div class="media-panel direction" data-carousel>
+              <div class="slide active">
+                <img src="/projects/house/images/concept-6c17ec2e243a.jpg" alt="Dining concept with wrapped slat wall, teal chairs, and orange table base" loading="lazy">
+                <span class="image-caption">Slat wrap / teal chairs / orange base / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-6720bc2ca523.jpg" alt="Dining concept with built-in grey banquette and blue-framed chairs" loading="lazy">
+                <span class="image-caption">Built-in banquette / grey / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-0fd17e6c8d63.jpg" alt="Dining concept with curved deep blue banquette and cognac chairs" loading="lazy">
+                <span class="image-caption">Curved banquette / deep blue / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-0d32231902a1.jpg" alt="Dining concept with built-in moss banquette and orange linear pendant" loading="lazy">
+                <span class="image-caption">Built-in banquette / moss / AI concept / not measured</span>
+              </div>
+              <span class="media-label signal">Directional concepts</span>
+              <div class="carousel-nav">
+                <button type="button" data-prev aria-label="Previous concept">←</button>
+                <span class="carousel-count" aria-live="polite">1 / 4</span>
+                <button type="button" data-next aria-label="Next concept">→</button>
+              </div>
+            </div>
+          </div>
+          <div class="intervention-body">
+            <div class="intervention-title">
+              <small>Intervention 03 / Depth and rhythm</small>
+              <h3>Refractor</h3>
+              <p>A named direction that still requires measured design.</p>
+            </div>
+            <div class="change-grid">
+              <div class="change-cell"><span>What is</span><p>Stacked ledgestone and an oversized mirror that add weight without strengthening the room.</p></div>
+              <div class="change-cell"><span>What it becomes</span><p>Vertical wheat-white-oak rhythm over grey or graphite smoked mirror. Depth, not brown reflection.</p></div>
+              <div class="change-cell"><span>What must be resolved</span><p>Slat spacing and wrap extent, mirror tone by sample, banquette versus chairs, and the pendant over the table.</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="intervention reveal">
+          <div class="intervention-media dual">
+            <div class="media-panel">
+              <img src="/projects/house/images/master-bath-current.webp" alt="Existing primary bathroom condition" loading="lazy">
+              <span class="media-label">Existing condition</span>
+              <span class="image-caption">Reference photograph</span>
+            </div>
+            <div class="media-panel direction" data-carousel>
+              <div class="slide active">
+                <img src="/projects/house/images/concept-928560c3d0a7.jpg" alt="Bath concept with sage vertical tile, oval mirrors, and oak floating vanity" loading="lazy">
+                <span class="image-caption">Sage tile / oval mirrors / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-17bba8f455b4.jpg" alt="Bath concept with green tile, blue open cubby, and blue towel bar" loading="lazy">
+                <span class="image-caption">Green tile / blue cubby / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-a253d441adbd.jpg" alt="Bath concept with floating stone counter and blue tile band" loading="lazy">
+                <span class="image-caption">Floating counter / blue band / AI concept / not measured</span>
+              </div>
+              <div class="slide">
+                <img src="/projects/house/images/concept-36a8466fb1ab.jpg" alt="Bath concept with terracotta vanity fronts" loading="lazy">
+                <span class="image-caption">Terracotta vanity / AI concept / not measured</span>
+              </div>
+              <span class="media-label signal">Directional concepts</span>
+              <div class="carousel-nav">
+                <button type="button" data-prev aria-label="Previous concept">←</button>
+                <span class="carousel-count" aria-live="polite">1 / 4</span>
+                <button type="button" data-next aria-label="Next concept">→</button>
+              </div>
+            </div>
+          </div>
+          <div class="intervention-body">
+            <div class="intervention-title">
+              <small>Intervention 04 / Daily ritual</small>
+              <h3>Nordic Spa</h3>
+              <p>Explicit priority. Full gut, not a cosmetic refresh.</p>
+            </div>
+            <div class="change-grid">
+              <div class="change-cell"><span>What is</span><p>A conventional bathroom whose layout, surfaces, storage, and transitions do not yet deliver a coherent ritual.</p></div>
+              <div class="change-cell"><span>What it becomes</span><p>A warm, private, highly functional bathing sequence developed from measured space and real family use.</p></div>
+              <div class="change-cell"><span>What must be resolved</span><p>Layout and plumbing moves, tub versus shower priority, tile and vanity color, and where the slat wrap starts and stops.</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="intervention reveal">
+          <div class="intervention-media single" aria-label="Abstract wood slat ceiling study">
+            <div class="slat-visual" aria-hidden="true"></div>
+            <span class="media-label signal">Protected priority</span>
+          </div>
+          <div class="intervention-body">
+            <div class="intervention-title">
+              <small>Intervention 05 / House-wide continuity</small>
+              <h3>Ceilings + seams</h3>
+              <p>Subtractive work with outsized impact.</p>
+            </div>
+            <div class="change-grid">
+              <div class="change-cell"><span>What is</span><p>Stepped soffits, visible trim, and fragmented ceiling conditions that soften strong geometry into visual clutter.</p></div>
+              <div class="change-cell"><span>What it becomes</span><p>Square lines, quieter doors and trim, and wood slat ceilings used as a spatial, acoustic, and connective device.</p></div>
+              <div class="change-cell"><span>What must be resolved</span><p>Which soffits hide structure or ducting, slat species and spacing, acoustic backing, and how lighting integrates.</p></div>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
-    <p>The ledgestone reads as Ramada Inn. The mirror actually does useful work, but the execution is wrong. <strong>The replacement:</strong> vertical white oak slats over smoked mirror. The slats screen; the mirror reads as depth, not reflection. A linear suspension fixture in blackened steel hangs low to create intimacy.</p>
+  </section>
 
-    <h2 style="font-size: 32px; margin-top: 60px;">5. The Roundabout</h2>
-    <p>A social pause point. The existing built-in seating gets re-clad in Kerf-style plywood. Upholstery in saturated wool or velvet in Rust or Mustard. Clear volume overhead. A Vestaboard on the rear wall because that&rsquo;s exactly the kind of weird, narrative object this house wants.</p>
-  </div>
-</div>
+  <section class="section paper" id="code">
+    <div class="section-inner">
+      <div class="section-head reveal">
+        <div class="section-index">03 / Design code</div>
+        <div>
+          <h2 class="section-title">A quiet permanent layer.<br>A precise point of view.</h2>
+          <p class="section-lede">The architectural palette stays narrow so the volume, light, and life of the house can do more. Each influence governs a different layer. None is copied literally.</p>
+        </div>
+      </div>
 
-<!-- ===== PHASE 2 ===== -->
-<div class="section section-dark">
-  <div class="content">
-    <div class="rule"></div>
-    <h3>Phase 2 &middot; The Retreat</h3>
+      <div class="code-grid">
+        <article class="lenses reveal">
+          <h3>Three lenses.<br>One house.</h3>
+          <div>
+            <div class="lens">
+              <div class="lens-number">01 / Macro</div>
+              <div><h4>Sea Ranch</h4><p>Volume, landscape, weather, view, and the feeling that the house belongs to its hillside.</p></div>
+            </div>
+            <div class="lens">
+              <div class="lens-number">02 / Micro</div>
+              <div><h4>Japandi</h4><p>Restraint, tactility, clean junctions, and fewer arbitrary details competing for attention.</p></div>
+            </div>
+            <div class="lens">
+              <div class="lens-number">03 / Spark</div>
+              <div><h4>Schoolhouse</h4><p>Useful color, industrial honesty, playful objects, and enough weirdness to prevent beige obedience.</p></div>
+            </div>
+          </div>
+        </article>
 
-    <h2 style="font-size: 32px; margin-top: 24px;">6. The Powder Room</h2>
-    <p>This room does <em>not</em> need to be calm. It needs to hit. Deep, unexpected saturated color on the walls: Oxblood, Teal, or Charcoal. Colorful but timeless floor tile. An industrial wall-hung sink. This is a Schoolhouse Electric moment turned up to eleven. The kind of room where someone closes the door, looks around, and says &ldquo;holy shit.&rdquo;</p>
-
-    <h2 style="font-size: 32px; margin-top: 60px;">7. The Nordic Spa (Master Suite)</h2>
-  </div>
-  <div class="content">
-    <div class="hero-image">
-      <img src="images/master-bath-current.webp" alt="Current master bathroom">
-      <div class="caption">Current master bath &mdash; the space exists, the vision doesn&rsquo;t</div>
+        <article class="materials-card reveal">
+          <div class="materials-head">
+            <h3>The architectural base layer.</h3>
+            <span>Primary direction</span>
+          </div>
+          <div class="material-list">
+            <div class="material mat-oak"><div><strong>Wheat white oak</strong><small>Golden / dry / natural</small></div></div>
+            <div class="material mat-bone"><div><strong>Warm bone microcement</strong><small>Mineral / seamless / calm</small></div></div>
+            <div class="material mat-metal"><div><strong>Blackened steel / gunmetal</strong><small>Dark / matte / quiet</small></div></div>
+            <div class="material mat-mirror"><div><strong>Graphite smoked mirror</strong><small>Grey depth / never brown</small></div></div>
+            <div class="material mat-white"><div><strong>Matte white</strong><small>Walls and trim recede</small></div></div>
+            <div class="material mat-maple"><div><strong>Existing open maple</strong><small>Stair rhythm / preserve</small></div></div>
+          </div>
+          <div class="material-rules">
+            <div class="material-rule">
+              <strong>No jewelry-store metal.</strong>
+              <p>No brass, bronze, or chrome. Fixtures, pulls, switches, and edges stay dark, matte, and deliberate.</p>
+            </div>
+            <div class="material-rule open">
+              <strong>Douglas fir remains open.</strong>
+              <p>Warm-orange reclaimed fir is a whole-species alternative to white oak, not permission to mix both casually.</p>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
-    <p><strong>The transition:</strong> A walk-through closet vestibule that builds a psychological threshold, a pause between Sleep and Wake.</p>
-    <p><strong>The bathroom:</strong> Radiant heated floors in stone-look porcelain or terrazzo. Furniture-style vanity in warm wood with pill-shaped mirrors. The tiny shower and cavernous toilet room merge into a unified spa: large curbless shower, toilet in a niche, and a soaking tub clad in vertical white oak slats. The tub becomes architecture, not a fixture.</p>
-  </div>
-</div>
+  </section>
 
-<!-- ===== PHASE 3 ===== -->
-<div class="section section-bone">
-  <div class="content">
-    <div class="rule"></div>
-    <h3>Phase 3 &middot; The Shell</h3>
-    <h2 style="font-size: 32px; margin-top: 24px;">Exterior + Lower Level + Outdoor Living</h2>
-    <p>Not scoped yet, but named so it&rsquo;s on the map. The lower-level theater and kitchenette want the same material language brought downstairs. The exterior hasn&rsquo;t been touched by this vision yet. And the backyard is begging for intervention: outdoor living, possibly a sauna, replacing the synthetic turf with something honest.</p>
-    <div class="quote">We see this as a multi-year design partnership, not a one-and-done. A sustained collaboration where each phase extends the vocabulary established in the first.</div>
-  </div>
-</div>
+  <section class="section living-section" id="living">
+    <div class="section-inner living-grid">
+      <div class="living-copy reveal">
+        <div class="section-index">04 / Furniture, color + texture</div>
+        <h2>The architecture stays quiet.<br><span>The life gets the color.</span></h2>
+        <p>Permanent surfaces create coherence. Furniture, rugs, upholstery, art, lighting, and collected objects create personality. That division gives the house warmth and surprise without locking every fixed finish into a theme.</p>
+        <div class="accent-row" aria-label="Working accent color families">
+          <div class="accent rust"><span>Rust</span></div>
+          <div class="accent oxblood"><span>Oxblood</span></div>
+          <div class="accent mustard"><span>Mustard</span></div>
+          <div class="accent moss"><span>Moss</span></div>
+          <div class="accent blue"><span>Deep blue</span></div>
+          <div class="accent signal"><span>Signal orange</span></div>
+        </div>
+      </div>
 
-<!-- ===== BUDGET ===== -->
-<div class="section">
-  <div class="content">
-    <div class="rule"></div>
-    <h2>Budget + Phasing</h2>
-    <p class="lead"><strong>Total budget: $225,000&ndash;$250,000</strong> (design + construction, all phases).</p>
-    <p>This scope is ambitious relative to budget. We know that. The manifesto is the full vision; the phasing is the reality. We&rsquo;re not precious about doing it all at once. We are precious about doing each phase right.</p>
-
-    <div class="phase">
-      <div class="phase-label">Phase 1</div>
-      <div class="phase-title">Core Identity</div>
-      <div class="phase-budget">$140,000 &ndash; $160,000</div>
-      <p style="margin:0;">The Totem, white oak floors, wedding cake removal, kitchen renovation, and the Refractor dining wall. Delivers ~80% of the visual transformation and establishes the material language completely.</p>
+      <aside class="living-principles reveal">
+        <small>How the living layer works</small>
+        <div class="living-rule">
+          <h3>Color in strong, movable gestures.</h3>
+          <p>One or two saturated pieces can hold a room. Avoid scattering small matching accents everywhere.</p>
+        </div>
+        <div class="living-rule">
+          <h3>Texture before pattern.</h3>
+          <p>Wool, velvet, woven fibers, tactile ceramics, warm timber, and powder-coated metal make restraint feel rich rather than sparse.</p>
+        </div>
+        <div class="living-rule">
+          <h3>Objects need a point of view.</h3>
+          <p>Handmade, sculptural, industrial, inherited, or slightly strange. Never generic décor added just to fill a surface.</p>
+        </div>
+        <div class="living-note">
+          <strong>Working room rule</strong>
+          <p>One dominant accent. One supporting texture. One object with wit. Then stop before the room becomes a catalog.</p>
+        </div>
+      </aside>
     </div>
-    <div class="phase">
-      <div class="phase-label">Phase 2</div>
-      <div class="phase-title">The Retreat</div>
-      <div class="phase-budget">$60,000 &ndash; $80,000</div>
-      <p style="margin:0;">Master bathroom Nordic Spa conversion, Roundabout re-cladding, powder room.</p>
+  </section>
+
+  <section class="section warm" id="scope">
+    <div class="section-inner">
+      <div class="section-head reveal">
+        <div class="section-index">05 / Scope + sequence</div>
+        <div>
+          <h2 class="section-title">One core transformation.<br>Deliberately staged.</h2>
+          <p class="section-lede">The core should make the daily house feel complete. Open decisions stay visible. Longer-horizon work follows the same system rather than being forced into the first construction window.</p>
+        </div>
+      </div>
+
+      <div class="scope-grid">
+        <article class="scope-card core reveal">
+          <div class="scope-head"><span>Core transformation</span><span class="scope-state">Protected</span></div>
+          <h3>Unify the daily house.</h3>
+          <p>These moves establish the identity, daily usefulness, and material continuity of Anchor House.</p>
+          <ul class="scope-list">
+            <li>Main-floor flooring</li>
+            <li>Subtractive drywall and quieter trim</li>
+            <li>Kitchen</li>
+            <li>Mast design development</li>
+            <li>Refractor design development</li>
+            <li>Small powder room off Roundabout</li>
+            <li>Wood slat ceilings</li>
+            <li>Nordic Spa full gut</li>
+          </ul>
+        </article>
+
+        <article class="scope-card reveal">
+          <div class="scope-head"><span>Resolve in design</span><span class="scope-state">Open</span></div>
+          <h3>Set the connective tissue.</h3>
+          <p>These choices should be made inside a measured model and reconciled with cost, disruption, and finish continuity.</p>
+          <ul class="scope-list">
+            <li>Roundabout re-cladding timing</li>
+            <li>White oak vs. whole-species Douglas fir</li>
+            <li>Actual Mast geometry and systems</li>
+            <li>Actual Refractor placement and detailing</li>
+            <li>Lighting, furniture, and accent cadence</li>
+          </ul>
+        </article>
+
+        <article class="scope-card reveal">
+          <div class="scope-head"><span>Longer horizon</span><span class="scope-state">Mapped</span></div>
+          <h3>Extend the world.</h3>
+          <p>Later work deepens the house and site once the core language is proven.</p>
+          <ul class="scope-list">
+            <li>Lower-level theater and kitchenette</li>
+            <li>Exterior and outdoor living</li>
+            <li>Sauna</li>
+            <li>Synthetic-turf replacement</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="budget-band reveal">
+        <div class="budget-cell">
+          <small>Working target</small>
+          <strong>≈ $225K</strong>
+          <p>A planning target, not a quote.</p>
+        </div>
+        <div class="budget-cell">
+          <small>Historical broader envelope</small>
+          <strong>$225–250K</strong>
+          <p>Phased total remains unresolved.</p>
+        </div>
+        <div class="budget-cell">
+          <small>Still to reconcile</small>
+          <strong>One real model</strong>
+          <p>Design, FF&amp;E, fabrication, contractor pricing, contingency, and phase boundaries must be reconciled before commitments.</p>
+        </div>
+      </div>
+
+      <div class="guardrail-band reveal" aria-label="Project guardrails">
+        <span class="guardrail protected">Wood slat ceilings stay</span>
+        <span class="guardrail protected">Nordic Spa stays</span>
+        <span class="guardrail">Graphite mirror / never brown</span>
+        <span class="guardrail">No brass / bronze / chrome</span>
+        <span class="guardrail">Painted siding stays</span>
+        <span class="guardrail">Concepts are not measurements</span>
+      </div>
     </div>
+  </section>
 
-    <p>We&rsquo;ve made smart budget decisions: the IKEA Hack kitchen saves 40&ndash;60% vs. full custom. Richlite is significantly cheaper than natural stone. Microcement over armature is dramatically less than poured concrete. The subtractive work (demolishing the wedding cake steps, pulling the ledgestone) is labor, not expensive material.</p>
+  <section class="section dark" id="path">
+    <div class="section-inner path-layout">
+      <div class="path-sticky reveal">
+        <div class="section-index">06 / Path to build</div>
+        <h2>Existing house first.<br>Design confidence second.</h2>
+        <p>Render polish is not the milestone. A trustworthy model is. It becomes the shared place to see, compare, detail, price, and preserve decisions.</p>
+        <span class="now-badge"><i></i>Now / capture + measured anchors</span>
+      </div>
+
+      <div class="path-list">
+        <article class="path-step current reveal">
+          <span class="path-node">01</span>
+          <small>Current phase</small>
+          <h3>Capture the existing house.</h3>
+          <p>Fresh photos, continuous walkthroughs, room connections, ceilings, openings, stairs, exterior faces, grade changes, and a small set of decisive measurements.</p>
+        </article>
+        <article class="path-step reveal">
+          <span class="path-node">02</span>
+          <small>Reconstruction</small>
+          <h3>Build the house that exists.</h3>
+          <p>Recreate room relationships, floor heights, glazing, stairs, thresholds, and hillside section before redesign begins.</p>
+        </article>
+        <article class="path-step reveal">
+          <span class="path-node">03</span>
+          <small>Validation</small>
+          <h3>Make the twin trustworthy.</h3>
+          <p>Test the model against measured anchors and known drawing geometry. Mark uncertainty instead of disguising it.</p>
+        </article>
+        <article class="path-step reveal">
+          <span class="path-node">04</span>
+          <small>Collaborative design</small>
+          <h3>Redesign from truth.</h3>
+          <p>Compare massing, sightlines, materials, transitions, lighting, furniture, and phase options inside the validated house.</p>
+        </article>
+        <article class="path-step reveal">
+          <span class="path-node">05</span>
+          <small>Development + delivery</small>
+          <h3>Detail, price, phase, build.</h3>
+          <p>Bring construction feedback in before details harden. Value-engineer waste and complexity, not the project’s identity.</p>
+        </article>
+        <div class="path-principle reveal"><strong>Tool choice follows fidelity and workflow.</strong> Blender remains a candidate, not a commitment. The model must serve design and decision quality before it serves rendering.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" id="work">
+    <div class="section-inner">
+      <div class="section-head reveal">
+        <div class="section-index">07 / Working model</div>
+        <div>
+          <h2 class="section-title">Designer-led.<br>Family-tested. Build-informed.</h2>
+          <p class="section-lede">The right partners enter a clear system with clear decision rights, early reality checks, and enough room to improve the work.</p>
+        </div>
+      </div>
+
+      <div class="work-grid">
+        <article class="work-card reveal">
+          <small>Owners / lived truth</small>
+          <h3>Two equal decision-makers.</h3>
+          <p>Mike carries the design ambition and hands-on steering. Alyssa carries an equally important livability and family-use lens. Major choices need both.</p>
+        </article>
+        <article class="work-card reveal">
+          <small>Design / synthesis</small>
+          <h3>One coherent intelligence.</h3>
+          <p>The designer translates the brief into proportion, detail, specification, and sequence. The goal is not to execute a mood board. It is to make the house better than the brief.</p>
+        </article>
+        <article class="work-card reveal">
+          <small>Build / reality</small>
+          <h3>Pressure-test before hardening.</h3>
+          <p>Construction and fabrication input arrives early enough to shape details, price real options, and preserve the core idea under constraint.</p>
+        </article>
+      </div>
+
+      <div class="decision-note reveal">
+        <small>Decision discipline</small>
+        <p>Every consequential choice carries its intent, status, tradeoffs, and reason. Later explicit corrections supersede stale assumptions. Concepts stay clearly labeled until measurement and feasibility make them real.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="finale" id="next">
+    <div class="finale-inner">
+      <small>What happens next</small>
+      <h2>Measure the house.<br><span>Then design inside it.</span></h2>
+      <p>The concept images above are direction, not drawings. Before any of them get detailed or priced, the existing house gets photographed and measured so the working 3D model can be trusted. That model is where the design partner, the builder, and the family compare options.</p>
+      <div class="input-grid">
+        <article class="input-card"><span>Input 01</span><h3>Fresh visual capture</h3><p>Continuous routes, every threshold, all exterior faces, ceilings, openings, stairs, and the hillside relationship.</p></article>
+        <article class="input-card"><span>Input 02</span><h3>Measured anchors</h3><p>Ceiling heights, key spans, windows, doors, floor changes, and stair geometry where a small number can calibrate a large model.</p></article>
+        <article class="input-card"><span>Output</span><h3>A model everyone can trust</h3><p>The existing house first. Design development inside it second. Construction drawings only after that.</p></article>
+      </div>
+      <div class="finale-actions">
+        <button class="button primary" type="button" onclick="window.print()">Print canonical brief</button>
+        <a class="button secondary" href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><span class="brand-mark" aria-hidden="true"></span><strong>Anchor House</strong></div>
+    <div class="footer-center">Mike + Alyssa / Normandy Park, Washington / September 13, 2026</div>
+    <div class="footer-right">Canonical working brief<br>Design direction / not construction documents / not bids</div>
   </div>
-</div>
+</footer>
 
-<!-- ===== WHO WE ARE ===== -->
-<div class="section section-dark">
-  <div class="content">
-    <div class="rule"></div>
-    <h2>Who We Are</h2>
-    <p>We&rsquo;re a young family with strong design references and refined taste, but we know the difference between having a clear vision and being prescriptive. Mike is a product leader and architectural enthusiast whose favorite way to work is vibing on an idea together, iterating, and leaning on the architect&rsquo;s expertise to push it further than he could alone. Alyssa brings a sharp eye for livability and the practical reality of raising kids in a home under renovation. We&rsquo;ve previously worked with David Coleman Architecture on a prior home in Burien, so we understand the architect-client relationship and we thrive in it.</p>
-    <p>We are seeking a partner who understands materiality as narrative. These interventions are specific but not prescriptive. They establish clear intention while leaving generous room for architectural refinement, surprising ideas, and the kind of collaboration that makes a project better than either party could alone.</p>
-  </div>
-</div>
+<script>
+(() => {
+  const header = document.getElementById('siteHeader');
+  const progress = document.querySelector('.scroll-progress');
+  const menuButton = document.querySelector('.menu-button');
+  const mobileMenu = document.getElementById('mobileMenu');
 
-<!-- ===== FOOTER ===== -->
-<div class="footer">
-  <div class="name">Mike &amp; Alyssa Mongeau</div>
-  <div class="contact">763-234-9932 &nbsp;&middot;&nbsp; mongeau@outlook.com</div>
-  <div class="contact" style="margin-top: 4px;">18136 Riviera Place SW &nbsp;&middot;&nbsp; Normandy Park, WA 98166</div>
-  <div class="tagline">&ldquo;Hay&rdquo;-colored oak, &ldquo;Bone&rdquo;-warmed concrete, &ldquo;Black Steel&rdquo; machinery, and northern light.<br>It is living art.</div>
-</div>
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 36);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
 
+  const closeMenu = () => {
+    document.body.classList.remove('menu-open');
+    mobileMenu.classList.remove('open');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-label', 'Open menu');
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { closeMenu(); menuButton.focus(); }
+  });
+  window.matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
+  menuButton.addEventListener('click', () => {
+    const open = !document.body.classList.contains('menu-open');
+    document.body.classList.toggle('menu-open', open);
+    mobileMenu.classList.toggle('open', open);
+    mobileMenu.setAttribute('aria-hidden', String(!open));
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    closeMenu();
+  }));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('[data-carousel]').forEach(panel => {
+    const slides = Array.from(panel.querySelectorAll('.slide'));
+    const count = panel.querySelector('.carousel-count');
+    let index = 0;
+    const show = (n) => {
+      index = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      count.textContent = `${index + 1} / ${slides.length}`;
+    };
+    panel.querySelector('[data-prev]').addEventListener('click', () => show(index - 1));
+    panel.querySelector('[data-next]').addEventListener('click', () => show(index + 1));
+    panel.tabIndex = 0;
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+    });
+    let touchX = null;
+    panel.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    panel.addEventListener('touchend', (e) => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) show(dx < 0 ? index + 1 : index - 1);
+      touchX = null;
+    });
+  });
+})();
+</script>
 </body>
 </html>
