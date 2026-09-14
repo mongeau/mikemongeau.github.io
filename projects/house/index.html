@@ -734,13 +734,7 @@
       linear-gradient(135deg, rgba(255,255,255,.12), transparent 46%),
       repeating-linear-gradient(90deg, #a98451 0 8px, #d1ad70 8px 18px, #342d24 18px 22px, #bc955d 22px 31px);
   }
-  .slat-visual::before {
-    content: "";
-    position: absolute;
-    inset: 12%;
-    border: 1px solid rgba(250,248,243,.52);
-    clip-path: polygon(0 38%, 43% 38%, 43% 0, 100% 0, 100% 100%, 0 100%);
-  }
+  .intervention-media.single.ceiling-strip { min-height: 120px; }
   .slat-visual::after {
     content: "CEILING / THRESHOLD / RHYTHM";
     position: absolute;
@@ -1413,6 +1407,7 @@
     .media-panel { min-height: 440px; }
     .media-panel + .media-panel { border-left: 0; border-top: 1px solid rgba(250,248,243,.28); }
     .intervention-media.single { min-height: 430px; }
+    .intervention-media.single.ceiling-strip { min-height: 100px; }
     .media-panel.direction .image-caption { max-width: none; left: 16px; right: 16px; bottom: 62px; text-align: left; }
     .intervention-body { padding: 24px 20px; }
     .change-grid, .intervention.compact .change-grid { grid-template-columns: 1fr; }
@@ -1816,7 +1811,7 @@
         </article>
 
         <article class="intervention reveal">
-          <div class="intervention-media single" aria-label="Abstract wood slat ceiling study">
+          <div class="intervention-media single ceiling-strip" aria-label="Abstract wood slat ceiling study">
             <div class="slat-visual" aria-hidden="true"></div>
             <span class="media-label signal">Protected priority</span>
           </div>
