@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -56 1545 200" fill="none">
+  <defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="0.1" y2="1">
+      <stop stop-color="#8b8b86"/><stop offset=".08" stop-color="#454648"/><stop offset=".26" stop-color="#232327"/><stop offset=".6" stop-color="#0c0d0e"/><stop offset="1" stop-color="#050608"/>
+    </linearGradient>
+    <linearGradient id="shoulder" gradientUnits="userSpaceOnUse" x1="238" y1="67" x2="540" y2="57">
+      <stop stop-color="#090a0c"/><stop offset=".11" stop-color="#212125"/><stop offset=".22" stop-color="#424447"/>
+      <stop offset=".46" stop-color="#303132"/><stop offset=".76" stop-color="#1e2022"/><stop offset=".93" stop-color="#151618"/><stop offset="1" stop-color="#08090b"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1=".2" x2="1" y2=".8">
+      <stop stop-color="#222"/><stop offset=".21" stop-color="#878683"/><stop offset=".46" stop-color="#5c5d5e"/><stop offset="1" stop-color="#101112"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2=".07" y2="1">
+      <stop stop-color="#07080a" stop-opacity=".82"/><stop offset=".35" stop-color="#07080a" stop-opacity="0"/><stop offset="1" stop-color="#020406" stop-opacity=".6"/>
+    </linearGradient>
+    <g id="bumper" stroke-linecap="round">
+      <!-- A small second step behind the bumper catches the edge of the trigger. -->
+      <path d="M283 58q3-33 20-48C326-10 386-28 431-29q19 0 24 16l5 22Z" fill="url(#blade)" stroke="#07080a" stroke-width="3.5"/>
+      <path d="M303 17C326-3 391-24 431-23q13 0 18 10" stroke="url(#metal)" stroke-width="5"/>
+      <path d="M313 9Q364-16 414-20" stroke="#f5eddb" stroke-opacity=".36" stroke-width="2"/>
+      <path id="face" d="M230 132C252 54 334-3 464-7c29-1 34 1 46 15 7 8 14 21 27 24l1 8c-131 0-232 32-308 92Z" fill="url(#shoulder)"/>
+      <use href="#face" fill="url(#edge)" opacity=".52"/>
+      <path d="M230 132C252 54 334-3 464-7c29-1 34 1 46 15 7 8 14 21 27 24l1 8c-131 0-232 32-308 92Z" stroke="#101013" stroke-width="3"/>
+      <path d="M246 101C287 35 369 4 464 0q25-1 35 8" stroke="url(#metal)" stroke-width="5"/>
+      <path d="M272 70C315 31 373 10 439 3" stroke="#eee9e3" stroke-opacity=".43" stroke-width="1.65"/>
+      <path d="M237 128c76-57 163-85 299-86" stroke="#171719" stroke-opacity=".52" stroke-width="3"/>
+      <path d="M243 116Q346 37 525 36" stroke="#040508" stroke-width="3"/>
+    </g>
+  </defs>
+  <use href="#bumper"/><use href="#bumper" transform="translate(1545 0) scale(-1 1)"/>
+</svg>

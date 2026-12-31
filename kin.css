@@ -1,0 +1,408 @@
+/* One KIN ONE slider. Keep display, key travel and rails in device units. */
+.kin,
+#desk [data-sketch="support"] {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 390/624;
+  width: min(92vw, max(285px, calc((100svh - 100px) * 0.625)), 454px);
+  filter: drop-shadow(0 4px 2px #0006) drop-shadow(13px 23px 20px #0009);
+}
+#desk [data-sketch="support"] {
+  --r: 6;
+  position: absolute;
+  aspect-ratio: 390/487;
+  transform: translate(-50%, -50%) rotate(6deg);
+  border-radius: 35%;
+  filter: drop-shadow(0.1em 0.38em 0.18em #0008) drop-shadow(0.5em 0.7em 0.6em #01080799);
+}
+#desk [data-sketch="support"]:is(:hover, :focus-visible) {
+  filter: brightness(1.12) drop-shadow(0.14em 0.5em 0.19em #0007) drop-shadow(0.6em 1.1em 0.7em #0008);
+}
+.kin-base,
+.kin-lid {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kin-base {
+  aspect-ratio: 390/487;
+  bottom: 0;
+  background: url(assets/kin-shell.svg) center/contain no-repeat;
+}
+.kin-lid {
+  top: 0;
+  aspect-ratio: 390/398;
+  background: url(assets/kin-glass.svg) center/contain no-repeat;
+  filter: drop-shadow(0 1cqw 0.66cqw #0009) drop-shadow(0.5cqw 2.4cqw 2.2cqw #0908096b);
+}
+[data-sketch] .kin-lid {
+  top: 9.1%;
+}
+.kin-lid .kin-home {
+  position: absolute;
+  width: 26%;
+  height: max(44px, 11%);
+  left: 37%;
+  top: 87.56%;
+  translate: 0 -50%;
+  border-radius: 10cqw;
+}
+.kin-home::before {
+  content: "";
+  position: absolute;
+  left: 9%;
+  width: 82%;
+  height: 4.15cqw;
+  top: 50%;
+  translate: 0 -50%;
+  background:
+    linear-gradient(#fff2, transparent 35%, #1113 81%, #0005),
+    conic-gradient(
+      from 17deg,
+      #7a7979,
+      #a6a6a7,
+      #e5e4df 15%,
+      #d2d1ce 32%,
+      #737374 39%,
+      #c8c8c5 58%,
+      #c4c5c6 77%,
+      #666766 93%,
+      #7a7979
+    );
+  box-shadow:
+    inset 0 0.19cqw 0.12cqw #fffa,
+    0 0.24cqw 0.12cqw #000;
+  border-radius: 5cqw;
+}
+#object .kin-home:active {
+  translate: 0 -50%;
+}
+.kin-lid .kin-home:active::before {
+  filter: brightness(0.69);
+}
+.kin-display {
+  position: absolute;
+  display: block;
+  top: 18%;
+  left: 10%;
+  width: 80%;
+  height: 58%;
+  background: linear-gradient(140deg, #252627, #121215 46%, #141516);
+  border-radius: 3cqw;
+  color: #f9f9f8;
+  box-shadow:
+    inset 0 0.35cqw 0.55cqw #000a,
+    0 0.18cqw 0.26cqw #ffffff40;
+  overflow: hidden;
+}
+[data-sketch] .kin-display {
+  background: linear-gradient(90deg, #1b1b1c 0 50%, transparent 78%), #1b1b1c;
+  color: #d0f32c;
+  text-align: left;
+  font:
+    825 13cqw/1 Inter,
+    sans-serif;
+  letter-spacing: -0.06em;
+  padding: 4.5cqw 3cqw;
+}
+[data-sketch] .kin-display::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 50%;
+  background: url(assets/mike.png) center/cover;
+  filter: grayscale(1);
+}
+[data-sketch] .kin-display i {
+  position: absolute;
+  left: 3.6cqw;
+  top: 43%;
+  width: 25cqw;
+  height: 17cqw;
+  background:
+    linear-gradient(29deg, transparent 48%, #222 48% 57%, transparent 57%) left top/53% 78% no-repeat,
+    linear-gradient(-29deg, transparent 48%, #222 48% 57%, transparent 57%) right top/53% 78% no-repeat,
+    #f6f5e9;
+  border-radius: 1cqw;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kin > .kin-base {
+    animation: kin-extend 0.35s 0.29s cubic-bezier(0.22, 0.65, 0.25, 1) both;
+  }
+  .kin > .kin-lid {
+    animation: kin-slide 0.35s 0.29s cubic-bezier(0.22, 0.65, 0.25, 1) both;
+  }
+  @keyframes kin-slide {
+    0% {
+      transform: translateY(28.4%);
+    }
+    84% {
+      transform: translateY(-0.5%);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes kin-extend {
+    0% {
+      transform: translateY(-14.1%);
+    }
+    84% {
+      transform: translateY(0.45%);
+    }
+    100% {
+      transform: none;
+    }
+  }
+}
+.kin-inbox,
+.kin-compose {
+  position: absolute;
+  inset: 0;
+  padding: 3.1cqw 3.6cqw 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.kin-from {
+  line-height: 1.18;
+}
+#object .kin-from h3 {
+  font-size: 5.95cqw;
+  font-weight: 800;
+  color: #c5ea3c;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+.kin-from img {
+  float: right;
+  filter: grayscale(1);
+  width: 12cqw;
+  height: 12cqw;
+  border-radius: 0.7cqw;
+}
+.kin-from p {
+  font-size: max(11.5px, 3.87cqw);
+  color: #dddedb;
+  letter-spacing: -0.025em;
+  margin-top: 1cqw;
+}
+.kin-inbox > p {
+  font-size: clamp(14px, 4.7cqw, 21px);
+  letter-spacing: -0.029em;
+  font-weight: 515;
+  line-height: 1.21;
+  text-wrap: pretty;
+}
+.kin-actions {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  justify-content: space-between;
+  margin: 0 -3.6cqw;
+  border-top: 1px solid #424345;
+  gap: 1.45cqw;
+  font-size: max(13.5px, 4.19cqw);
+  background: #242528;
+  letter-spacing: -0.031em;
+}
+#object .kin-actions :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(39px, 11.1cqw);
+  padding: 0 3.5cqw;
+  font-weight: 690;
+  white-space: nowrap;
+}
+#object .kin-actions :first-child {
+  background: #d1f24e;
+  color: #171b15;
+  border-radius: 0 1.6cqw 0 0;
+}
+#object .kin-actions :last-child {
+  flex: 1;
+}
+#object .kin-actions :is(button, a):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+#object .kin-actions button:disabled {
+  color: #c4c4c5;
+  cursor: default;
+}
+#detail .kin :is(button, a, textarea):focus-visible {
+  outline: 2px solid #e5fc78;
+  outline-offset: -3px;
+}
+#detail .kin-actions :first-child:focus-visible {
+  outline-color: #222;
+}
+.kin-compose label {
+  color: #c7e746;
+  font-size: max(13px, 4.07cqw);
+  font-weight: 770;
+  letter-spacing: -0.04em;
+}
+.kin-compose label span {
+  color: #efefe9;
+  font-weight: 565;
+}
+.kin-compose textarea {
+  display: block;
+  flex: 1 1 0%;
+  resize: none;
+  padding: 2cqw 2.3cqw;
+  font:
+    515 max(16px, 4.75cqw)/1.25 Inter,
+    sans-serif;
+  letter-spacing: -0.03em;
+  width: 100%;
+  min-height: 0;
+  background: #08090b;
+  border-radius: 1cqw;
+  border: 1px solid #525255;
+  color: #fff;
+  margin: 2cqw 0 2.7cqw;
+  user-select: text;
+  -webkit-user-select: text;
+  caret-color: #d0f24e;
+  scroll-margin-block: 6rem;
+}
+.kin-compose textarea::placeholder {
+  color: #c5c5c3;
+  opacity: 1;
+}
+#object [data-kin-key] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 46% 46% 44% 44% / 40%;
+  padding: 0;
+  background: radial-gradient(ellipse at 38% 18%, #414145, #19191c 63%, #0d0e10 83%);
+  border: 0.35cqw solid #171718;
+  box-shadow:
+    inset 0.25cqw 0.3cqw 0.31cqw #fffa,
+    inset -0.32cqw -0.37cqw 0.46cqw #090809,
+    0 0.42cqw 0.08cqw #eee,
+    0.05cqw -0.12cqw 0.5cqw #050505aa;
+  font:
+    690 5.25cqw/1 Inter,
+    sans-serif;
+  color: #fafaf8;
+  letter-spacing: -0.05em;
+  text-shadow: 0 0.22cqw 0.22cqw #000;
+}
+[data-kin-key] span {
+  scale: 0.82 1;
+  pointer-events: none;
+}
+[data-kin-key] small {
+  align-self: flex-start;
+  color: #d5ee43;
+  font-size: 3.15cqw;
+  position: absolute;
+  top: 0.86cqw;
+  right: 0.9cqw;
+  scale: 0.8 1;
+  margin: 0;
+  pointer-events: none;
+}
+#object [data-kin-key] svg {
+  width: 6.65cqw;
+  height: 6.65cqw;
+  stroke-width: 3.6;
+}
+#object [data-kin-key=" "],
+#object [data-kin-key=":)"],
+#object [data-kin-key="alt"],
+#object [data-kin-key="write"],
+#object [data-kin-key="focus"] {
+  border-radius: 5cqw;
+}
+#object [data-kin-key="alt"] {
+  background: linear-gradient(150deg, #d9ef5b, #b8d12b 50%, #87a611);
+  border-color: #405100;
+}
+#object [data-kin-key=":)"] {
+  font-size: 4.8cqw;
+}
+.kin-alt [data-kin-key] small {
+  display: none;
+}
+#object [data-kin-key]:hover {
+  filter: brightness(1.35);
+}
+#object [data-kin-key]:active,
+#object [data-kin-key][aria-pressed="true"] {
+  translate: -50% -50%;
+  transform: translateY(0.35cqw) scale(0.94);
+  box-shadow:
+    inset 0.5cqw 0.5cqw 0.8cqw #000a,
+    0 0 0 0.48cqw #a7bd31;
+}
+@media (max-width: 370px) {
+  .kin-inbox > p {
+    font-size: max(13.5px, 4.55cqw);
+  }
+  .kin-from p {
+    font-size: 3.8cqw;
+  }
+  .kin-actions {
+    font-size: 4.4cqw;
+  }
+}
+
+.kin:not(.kin-alt) [data-kin-key]:has(small) span {
+  position: absolute;
+  top: 1.65cqw;
+  left: 0.52cqw;
+  width: 4.1cqw;
+  text-align: center;
+  scale: 0.76 1;
+}
+#object .kin:not(.kin-alt) [data-kin-key="m"] span,
+#object .kin:not(.kin-alt) [data-kin-key="w"] span {
+  scale: 0.66 1;
+  top: 2.15cqw;
+}
+#object [data-kin-key="l"] span {
+  font-family: Arial, sans-serif;
+}
+.kin-count {
+  position: absolute;
+  right: 5cqw;
+  bottom: max(43px, 12.7cqw);
+  font: 590 max(11px, 3.5cqw)/1.1 var(--type);
+  padding: 0.6cqw 1cqw;
+  color: #cef64e;
+  background: #101312;
+  pointer-events: none;
+}
+.kin-compose:has(.kin-count:not([hidden])) textarea {
+  padding-bottom: 6cqw;
+}
+#detail.kin-up.typing {
+  top: var(--kin-y);
+  height: var(--kin-room);
+  bottom: auto;
+  margin-top: 0;
+}
+#detail.kin-up.typing .read {
+  inset: 0;
+  padding: 0;
+}
+#detail.kin-up.typing .stage {
+  padding-top: clamp(8px, calc(var(--kin-room) - 90vw), var(--head));
+  padding-bottom: 5px;
+  align-items: start;
+}
+#detail.kin-up.typing .kin {
+  width: min(95vw, max(283px, calc((var(--kin-room) - 30px) * 1.24)), 410px);
+}

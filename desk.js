@@ -358,7 +358,9 @@ function present(id, option) {
   device = {};
   activeId = id;
   modal.dataset.id = id;
-  $("#storytitle").textContent = stories[id].title;
+  const kin = id === "support" && option === "kin";
+  modal.classList.toggle("kin-up", kin);
+  $("#storytitle").textContent = kin ? "KIN ONE. Support operations and a note to Mike" : stories[id].title;
   stage.replaceChildren();
   device = renderers[id](option) || {};
   modal.querySelector(".read").scrollTop = 0;
@@ -383,7 +385,7 @@ function openItem(id, source, option) {
   present(id, option);
   modal.showModal();
   modal.querySelector(".read").scrollTop = 0;
-  motion(item);
+  motion(option === "kin" && source.matches("[data-sketch]") ? source : item);
   pickupSound(id);
 }
 function back(d, after) {
@@ -394,7 +396,10 @@ function back(d, after) {
       list.showModal();
       originRow.focus({ preventScroll: true });
       originRow = null;
-    } else trigger?.focus({ preventScroll: true });
+    } else {
+      const origin = trigger?.isConnected ? trigger : $("#desk [data-id=" + activeId + "]");
+      origin?.focus({ preventScroll: true });
+    }
     stage.replaceChildren();
     modal.classList.remove("leaving");
     leaving = false;
@@ -406,7 +411,8 @@ function back(d, after) {
   device = {};
   // Return to the visitor’s arrangement without letting the release tap hit the desk.
   const item = $("#desk [data-id=" + activeId + "]").closest(".thing");
-  const flight = motion(item, true);
+  const phone = modal.classList.contains("kin-up") && desk.querySelector('[data-sketch="support"]');
+  const flight = motion(phone || item, true);
   if (!flight) return finish();
   leaving = true;
   modal.classList.add("leaving");
@@ -469,6 +475,11 @@ for (const [id, s] of Object.entries(stories)) {
       .join("") + `<div class="links">${linkRow(id)}</div>`;
   $(["studio", "bweep", "squadly"].includes(id) ? "#offlist" : "#joblist").append(row, body);
 }
+const kinRow = document.createElement("button");
+kinRow.dataset.go = "kin";
+kinRow.innerHTML = "KIN ONE<span>Write to Mike</span>";
+kinRow.onclick = () => openItem("support", kinRow, "kin");
+$("#joblist [data-go=support]").nextElementSibling.after(kinRow);
 const tankRow = document.createElement("button");
 tankRow.dataset.go = "tank";
 tankRow.innerHTML = "Ink Tank<span>Try a sketch</span>";
@@ -535,8 +546,7 @@ desk.addEventListener("pointermove", (e) => {
     all("#desk .thing")
       .filter((other) => other !== item)
       .sort(
-        (a, b) =>
-          (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0),
+        (a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0),
       )
       .forEach((el, i) => (el.style.zIndex = i + 1));
     item.style.zIndex = 7;
@@ -584,11 +594,7 @@ desk.addEventListener("click", (e) => {
   skipClick = false;
   if (el && (e.detail === 0 || !once)) {
     const id = el.dataset.id || "studio";
-    const option = el.classList.contains("cover")
-      ? "musings"
-      : id === "xbox" && notes.getAttribute("aria-pressed") === "true"
-        ? "app"
-        : undefined;
+    const option = el.classList.contains("cover") ? "musings" : undefined;
     openItem(id, el, option);
   }
 });
@@ -618,7 +624,6 @@ const handwriting = {
   xbox: `<text x="156" y="35">Talk to parents first.</text>
  <path d="M66 43q74 -5 181 -3M32 102Q95 70 151 87T276 53m-27 5 27 -6 -7 26"/>
  <text x="176" y="132">+21% monthly users</text>`,
-  support: `<text x="155" y="22">What will the</text><text x="155" y="66">next person</text><text x="155" y="111">get stuck on?</text><path d="M49 125q85 -10 195 -3"/>`,
   ai: `<text x="155" y="32">Was it useful?</text><path d="M25 43q117 -6 241 -4M77 49q-6 29 21 37m-7 -11 8 12 -16 3"/><text x="186" y="124">+15% adoption</text>`,
   news: `<text x="154" y="28">15K+ visits / mo.</text><text x="154" y="75">5K+ people</text><path d="M36 85q110 -5 239 -2"/><text x="160" y="130">Sold it in 2006.</text>`,
   studio: `<path d="M36 43c-4 -51 64 -52 65 -7s-61 54 -65 7M210 40c-5 -46 61 -53 67 -9s-62 56 -67 9M111 42q32 -8 87 -3m-13 -10 14 11 -14 8M59 30v4m19 -4v4M58 51q8 13 22 0M230 28v4m22 -4v4M229 46q12 18 25 1"/><text x="158" y="122">Hold to talk.</text>`,
@@ -650,24 +655,24 @@ function draw(item) {
 }
 function reveal(item) {
   const id = item.dataset.id || "studio";
-  if (!handwriting[id] || desk.querySelector('[data-sketch="' + id + '"]')) return;
+  const phone = id === "support";
+  if ((!phone && !handwriting[id]) || desk.querySelector('[data-sketch="' + id + '"]')) return;
   const el = document.createElement("button");
   el.dataset.sketch = id;
   el.setAttribute("aria-haspopup", "dialog");
   const storyId = id === "studio" ? "bweep" : id;
   el.onclick = (event) => {
-    if (event.detail === 0 || !skipClick) openItem(storyId, el, id === "xbox" ? "app" : undefined);
+    if (event.detail === 0 || !skipClick) openItem(storyId, el, phone ? "kin" : undefined);
   };
-  const w = item.offsetWidth,
-    small = id === "support";
+  const w = item.offsetWidth;
   el.style.cssText =
-    "width:" +
-    Math.round(w * (small ? 1.02 : 0.82)) +
-    "px;left:" +
-    item.offsetLeft +
-    "px;top:" +
-    item.offsetTop +
-    "px;";
+    "width:" + Math.round(w * 0.82) + "px;left:" + item.offsetLeft + "px;top:" + item.offsetTop + "px;";
+  if (phone) {
+    el.innerHTML = kinCover();
+    el.setAttribute("aria-label", "KIN ONE. Read my note and write back.");
+    desk.insertBefore(el, desk.querySelector(".thing"));
+    return;
+  }
   el.innerHTML = '<svg viewBox="0 0 310 145" fill="none">' + handwriting[id] + "</svg>";
   el.setAttribute(
     "aria-label",
@@ -700,7 +705,7 @@ document.addEventListener("keydown", (e) => {
   const active = document.activeElement;
   const popup = document.querySelector("dialog[open]");
   if (popup && e.key === "Tab") {
-    const controls = [...popup.querySelectorAll("button,summary,a[href],input,[tabindex]")].filter(
+    const controls = [...popup.querySelectorAll("button,summary,a[href],input,textarea,[tabindex]")].filter(
       (el) =>
         el.tabIndex >= 0 &&
         !el.disabled &&
@@ -718,7 +723,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     return;
   }
-  if (popup === modal && active.matches("input")) return;
+  if (popup === modal && active.matches("input,textarea")) return;
   if (popup === modal || (popup === list && list.classList.contains("reading") && !active.dataset.go)) {
     const body = popup.querySelector(".read");
     const page = Math.max(60, body.clientHeight - 48);

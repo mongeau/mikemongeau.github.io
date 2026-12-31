@@ -14,7 +14,7 @@ const stories = {
     subtitle: "Windows",
     note: "58% fewer incidents",
     title: "How I got into product",
-    body: "I started on the phones at Microsoft. As a SharePoint escalation engineer I debugged customers’ code. By Zune, KIN and Windows Phone, I’d moved into support operations. I pushed to fix the issues people reported most on KIN. We resolved half of them in the first update. On Windows, I brought more than 30 people from support and engineering together to review each release. Our work helped cut the support incident rate by 58%.",
+    body: "I started on the phones at Microsoft. As a SharePoint escalation engineer, I debugged customers’ code. By Zune, KIN and Windows Phone, I’d moved into support operations.\nWhat if we could fix a problem before the next person called? On KIN, I pushed for fixes to the issues people reported most. We fixed half in the first update. On Windows, I brought 30+ people from support and engineering together to review releases. We helped cut the support incident rate by 58%.",
   },
   ai: {
     index: "Windows & M365",
@@ -30,7 +30,7 @@ const stories = {
     subtitle: "Xbox Family",
     note: "+21% monthly users",
     title: "Leading Xbox Family",
-    body: "I led five product managers responsible for the family app, services and identity across console, PC and mobile. I talked to parents and compared what I heard with thousands of reviews. We rebuilt the core flows. The app recovered to 4.2+ stars and monthly active users grew 21% year over year. We made it faster for parents to give consent during setup. Child accounts created with verified parental consent rose 266%. First-day sign-ins rose 62%.",
+    body: "I led five product managers responsible for the family app, services and identity across console, PC and mobile. I interviewed parents and used machine learning to sort through thousands of reviews. We rebuilt the core flows. The app recovered to 4.2+ stars and monthly active users grew 21% year over year. We made it faster for parents to give consent during setup. Child accounts created with verified parental consent rose 266%. First-day sign-ins rose 62%.",
   },
   mike: {
     index: "Head of Product, k-ID",
@@ -38,8 +38,12 @@ const stories = {
     subtitle: "k-ID",
     note: "685M+ experiences",
     title: "Head of Product at k-ID",
-    body: "I lead seven people across product, design and research. We build tools that let apps and games adapt to each user’s age and location. A game can let a kid play while voice chat waits for a parent’s OK.\nI started our product lab to take k-ID beyond games. With Kai, a solo developer can adapt a web app by age and country with one SDK. We track changes to the rules in 200+ markets. Enterprise teams can set permissions across all their apps.\nTIME named k-ID one of its Best Inventions of 2025. Our technology has powered 685M+ age-adapted experiences across 10+ platforms. We’re backed by a16z and Lightspeed.",
+    body: "I lead a team of seven across product, design and research. We build tools that help apps and games adapt to your age and where you live.\nI started our product lab to take k-ID beyond games. For a teen linking a parent’s account, I built the prototype around the person already signed in. The teen sends the invite.\nWith Kai, a solo developer can adapt a web app with one SDK. We track the rules in 200+ markets. Enterprise teams can manage permissions across all their apps.\nTIME named k-ID one of its Best Inventions of 2025. We’ve powered 685M+ age-adapted experiences across 10+ platforms. Our backers include a16z and Lightspeed.",
     links: [
+      [
+        "My GamesBeat demo",
+        "https://gamesbeat.com/how-k-id-is-bringing-compliance-into-the-ai-development-stack-gamesbeat-summit-recap/",
+      ],
       ["Kai", "https://k-id.com/kai"],
       ["TIME", "https://time.com/collections/best-inventions-2025/7318479/k-id/"],
       ["k-ID", "https://k-id.com/"],

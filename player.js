@@ -22,6 +22,7 @@ function radioAssets() {
     });
 }
 function playerStart(option) {
+  if (option === "kin") return kinStart();
   stage.innerHTML = `<div class="zine">
   <div class="player" data-lift>
    <img src="assets/zune.webp" alt="" draggable="false">
@@ -44,14 +45,17 @@ function playerStart(option) {
     <div class="edition"><span>Microsoft</span><span>2006 / 2017</span></div>
     <h3 tabindex="-1">How I got<br>into product.</h3><img class="sleeveprint" src="assets/after-hours.svg" alt="">
     <ol>
-     <li><b>SharePoint</b>I started on the phones. As an escalation engineer, I debugged customers’ code.</li>
-     <li><b>Zune, KIN &amp; Windows Phone</b>I moved into support operations. On KIN, I got half the top issues fixed in the first update.</li>
-     <li><b>Windows</b>I pulled 30+ people from engineering and support together to review releases. We helped cut the incident rate by 58%.</li>
+     <li><b>SharePoint</b>I went from answering calls to debugging customers’ code as an escalation engineer.</li>
+     <li><b>Zune, KIN &amp; Windows Phone</b>I moved into support operations. Now I could push to fix what kept people calling. <button class="kin-jump">Pick up the KIN ONE →</button></li>
+     <li><b>Windows</b>I brought 30+ people from engineering and support together to review releases. We helped cut the incident rate by 58%.</li>
     </ol>
-    <button class="play-record"><span>▶</span> Play After Hours</button>
+    <div class="record-links"><button class="play-record"><span>▶</span> Play After Hours</button>
+      <button class="to-ai">Microsoft 365 →</button></div>
    </div>
   </div>
  </div>`;
+  current(".kin-jump").onclick = () => switchTo("support", "kin");
+  current(".to-ai").onclick = () => switchTo("ai");
   current(".liner-jump").onclick = () => {
     const story = current(".liner h3");
     story.focus({ preventScroll: true });
@@ -485,8 +489,7 @@ function playerStart(option) {
       }[e.key];
       if (code) {
         action(code);
-        if (active && screen === "menu")
-          current(".row[aria-current=true]").focus({ preventScroll: true });
+        if (active && screen === "menu") current(".row[aria-current=true]").focus({ preventScroll: true });
         if (active && code !== "play" && code !== "back") cue();
         return true;
       }

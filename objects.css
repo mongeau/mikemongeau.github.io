@@ -461,50 +461,51 @@ body:has(dialog[open]) #undo {
   letter-spacing: -0.024em;
   margin-top: 2cqw;
 }
-.demo {
-  display: grid;
-  gap: 1.8cqw;
+.handoff {
+  align-self: center;
+  color: var(--blueink);
+  rotate: 2deg;
+  padding: 0 1.3cqw;
 }
-.feature {
-  display: grid;
-  gap: 0.72cqw;
-}
-.feature > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8cqw;
-  font-size: max(12px, 3cqw);
-  letter-spacing: -0.036em;
-  font-weight: 630;
-}
-.feature b {
-  display: inline-block;
-  min-width: 8.6cqw;
-  color: #12361d;
-  background: #d1fc62;
-  padding: 0.52cqw 1.15cqw;
-  text-align: center;
-  font: 600 max(11px, 2.58cqw)/1.04 var(--type);
-  border-radius: 1cqw;
-}
-.demo:not(.approved) .chat-state {
-  color: #443732;
-  background: #ddd9ce;
-}
-#object .demo .replay {
+.handoff svg {
   width: 100%;
-  min-height: 44px;
-  background: #192f26;
-  color: #f9faed;
-  border-radius: 1.6cqw;
-  font:
-    620 max(12px, 3cqw) Inter,
-    sans-serif;
-  letter-spacing: -0.03em;
+  overflow: visible;
 }
-#object .demo .replay:hover {
-  color: var(--high);
+.handoff > span {
+  display: flex;
+  justify-content: space-between;
+  font: 700 4.45cqw/1 var(--pencil);
+  margin-top: 0.5cqw;
+}
+.invitation {
+  transform: translate(219px, 30px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sleeve:not(.photo-up) .invitation {
+    animation: send-it 1.25s 0.64s ease both;
+  }
+  @keyframes send-it {
+    0% {
+      transform: translate(17px, 30px) scale(0.5);
+      opacity: 0;
+    }
+    14% {
+      transform: translate(17px, 30px);
+      opacity: 1;
+    }
+    25% {
+      transform: translate(18px, 28px) rotate(-7deg);
+    }
+    57% {
+      transform: translate(117px, 5px) rotate(2deg);
+    }
+    89% {
+      transform: translate(219px, 32px) rotate(3deg);
+    }
+    100% {
+      transform: translate(219px, 30px);
+    }
+  }
 }
 .badge-back .honor {
   position: absolute;
@@ -746,12 +747,13 @@ body:has(dialog[open]) #undo {
   padding-top: max(64px, var(--head));
 }
 @container (width < 467px) {
-  .demo {
-    margin-top: 2cqw;
-    gap: 2.4cqw;
+  .handoff {
+    align-self: start;
+    margin-top: 5cqw;
+    padding: 0;
   }
-  .feature {
-    gap: 1.3cqw;
+  .handoff > span {
+    font-size: 5.25cqw;
   }
   .scope {
     font-size: 5.8cqw;
@@ -1326,7 +1328,8 @@ body:has(dialog[open]) #undo {
   font-weight: 795;
   line-height: 0.88;
 }
-#object .fold {
+#object .fold,
+#object .to-xbox {
   min-height: 44px;
   align-self: flex-start;
   font-size: clamp(14px, 3.55cqw, 18px);
@@ -1335,7 +1338,8 @@ body:has(dialog[open]) #undo {
   text-decoration: underline;
   text-underline-offset: 0.24em;
 }
-#object .fold:hover {
+#object .fold:hover,
+#object .to-xbox:hover {
   color: #0d624a;
 }
 
@@ -2017,5 +2021,178 @@ body.sketching :is(nav, #restore, #undo) {
 @container (width < 467px) {
   .badge-front .pass {
     font-size: max(11px, 4.3cqw);
+  }
+}
+
+/* The same shell, rubber grips and shoulder profile at both scales. */
+.xbox > img,
+.controller > img {
+  filter: brightness(.641) sepia(.52) hue-rotate(163deg) saturate(1.99);
+  display: block;
+}
+.xbox::before,
+.controller::before,
+.xbox::after,
+.controller::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset: 0;
+  transition: opacity 0.26s;
+}
+.xbox::before,
+.controller::before {
+  background: url("assets/grips.svg") center/100% 100% no-repeat;
+}
+.xbox::after,
+.controller::after {
+  top: -5.185185%;
+  bottom: auto;
+  height: 18.5185185%;
+  background: url("assets/shoulders.svg") center/100% 100% no-repeat;
+}
+/* Keep the sticks, D-pad, button legends and guide light independent of the shell finish. */
+@supports (mask-image: radial-gradient(black, transparent)) {
+  .keycaps {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 0.26s;
+    background: url("assets/xbox.webp") center/100% 100% no-repeat;
+    mask-image:
+      radial-gradient(ellipse 6.2% 8.85% at 24.53% 27.13%, #000 95%, transparent),
+      radial-gradient(ellipse 6.2% 8.85% at 63.04% 48.7%, #000 95%, transparent),
+      radial-gradient(ellipse 8% 11.45% at 36.93% 50.74%, #000 96%, transparent),
+      radial-gradient(ellipse 3.58% 5.15% at 75.55% 37.25%, #000 86%, transparent),
+      radial-gradient(ellipse 3.58% 5.15% at 82.24% 28%, #000 86%, transparent),
+      radial-gradient(ellipse 3.58% 5.15% at 68.83% 27.48%, #000 86%, transparent),
+      radial-gradient(ellipse 3.58% 5.15% at 75.55% 18.1%, #000 86%, transparent),
+      radial-gradient(ellipse 3.95% 5.7% at 50% 12.99%, #000 86%, transparent);
+  }
+}
+.marked #desk .xbox .keycaps,
+.marked #desk .xbox::before,
+.marked #desk .xbox::after {
+  opacity: 0;
+}
+.controller button {
+  z-index: 2;
+}
+
+/* Printed links follow each object’s existing typography. */
+.page-links,
+.record-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.page-links {
+  padding-right: 3cqw;
+}
+#object .game-brand .to-mike {
+  font:
+    590 clamp(13px, 1.23vw, 17px)/1.15 Inter,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: #c7fa97;
+  min-height: 36px;
+}
+#detail .game-brand .to-mike:focus-visible {
+  outline-color: var(--high);
+}
+#object .game-brand .to-mike:hover {
+  text-decoration: underline;
+}
+#object .liner .kin-jump,
+#object .liner .to-ai {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  font-weight: 710;
+  font-size: clamp(14px, 1.2vw, 16px);
+  letter-spacing: -0.03em;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+#object .liner .kin-jump {
+  display: flex;
+}
+#object .liner .record-links button {
+  min-height: 44px;
+  font-size: clamp(13px, 1.16vw, 16px);
+}
+#object .liner :is(.kin-jump, .to-ai, .play-record):hover {
+  color: #4d1a00;
+}
+#object .liner :is(.kin-jump, .to-ai, .play-record):focus-visible {
+  outline-color: #25140a;
+}
+
+#object .liner .sleeveprint {
+  width: 12.8%;
+  top: 12.2%;
+  right: 7%;
+}
+.program-scope {
+  font-size: max(13px, 4.15cqw);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+@container (width < 467px) {
+  .invite {
+    align-items: center;
+    margin: 0 0 8cqw;
+  }
+  .invite h3 {
+    font-size: 6.76cqw;
+  }
+  .handoff {
+    align-self: center;
+    margin: 0 0 1cqw;
+  }
+  .scope {
+    font-size: 6.25cqw;
+  }
+}
+@media (max-height: 690px) and (max-width: 530px) {
+  #detail[data-id="xbox"] .stage {
+    padding: 8px 0 14px;
+  }
+  .console {
+    gap: 15px;
+    width: 90vw;
+  }
+  .game-brand {
+    padding-bottom: 0.35em;
+  }
+  .xread {
+    padding: 0.85em 0 0.65em;
+  }
+  .xread h3 {
+    font-size: clamp(27px, 7.9vw, 35px);
+  }
+  .xread p {
+    margin: 0.62em 0;
+    line-height: 1.32;
+    font-size: clamp(14px, 4vw, 16px);
+  }
+  .xresult strong {
+    font-size: 38px;
+  }
+  .xresult span {
+    font-size: 13.75px;
+  }
+  .controller {
+    width: min(94%, 42svh);
+  }
+}
+
+/* Accommodate the record behind the taller liner in narrow WebKit views. */
+@media (max-width: 500px) {
+  .zine .disc {
+    right: -9%;
   }
 }

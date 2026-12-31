@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 487" fill="none">
+  <defs>
+    <linearGradient id="edge" x1=".1" y1="0" x2=".25" y2="1">
+      <stop stop-color="#93938e"/><stop offset=".055" stop-color="#323233"/><stop offset=".15" stop-color="#171718"/><stop offset=".49" stop-color="#242425"/><stop offset=".74" stop-color="#424241"/><stop offset=".84" stop-color="#151617"/><stop offset=".97" stop-color="#393938"/><stop offset="1" stop-color="#1b1b1b"/>
+    </linearGradient>
+    <linearGradient id="lip">
+      <stop stop-color="#262728"/><stop offset=".028" stop-color="#717271"/><stop offset=".14" stop-color="#67665f"/><stop offset=".63" stop-color="#212122"/><stop offset=".89" stop-color="#080809"/><stop offset="1" stop-color="#363637"/>
+    </linearGradient>
+    <linearGradient id="pearl">
+      <stop stop-color="#898a88"/><stop offset=".022" stop-color="#cac9c5"/><stop offset=".11" stop-color="#eeede9"/><stop offset=".36" stop-color="#fdfcf8"/><stop offset=".67" stop-color="#faf9f6"/><stop offset=".85" stop-color="#e2e2de"/><stop offset=".97" stop-color="#b7b8b3"/><stop offset="1" stop-color="#636466"/>
+    </linearGradient>
+    <radialGradient id="shade" cx=".48" cy=".51" r=".554">
+      <stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset=".84" stop-color="#f1eeea" stop-opacity=".14"/><stop offset=".95" stop-color="#7b7b75" stop-opacity=".27"/><stop offset="1" stop-color="#403d3a" stop-opacity=".59"/>
+    </radialGradient>
+    <radialGradient id="top" cx=".35" cy=".025" r=".48">
+      <stop stop-color="#fff" stop-opacity=".9"/><stop offset=".93" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="rim" d="M195 3C34 3 4 78 4 207v85c0 139 44 191 191 191s191-52 191-191v-85C386 78 356 3 195 3Z"/>
+    <path id="case" d="M195 8C42 8 11 79 11 208v84c0 133 39 180 184 180s184-47 184-180v-84C379 79 348 8 195 8Z"/>
+  </defs>
+  <use href="#rim" fill="url(#edge)" stroke="url(#lip)" stroke-width="3"/>
+  <use href="#case" fill="url(#pearl)" stroke="#151618" stroke-width="2"/>
+  <use href="#case" fill="url(#shade)"/>
+  <use href="#case" fill="url(#top)"/>
+  <path d="M11 313C18 442 69 468 194 468c119 0 173-24 183-147" stroke="#fffffb" stroke-opacity=".78" stroke-width="2"/>
+  <path d="M9 312c7 132 58 160 186 160s178-24 184-160" stroke="#4d4e4b" stroke-opacity=".66" stroke-width="1.6"/>
+  <path d="M87 464q95 29 210 1" stroke="#969790" stroke-width="1.1" stroke-opacity=".56"/>
+  <circle cx="112" cy="444" r="3.8" fill="#fff"/><circle cx="112" cy="443" r="3.1" fill="#716e68"/><circle cx="112" cy="442" r="2.5" fill="#0c0d0c"/>
+</svg>

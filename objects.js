@@ -1,4 +1,15 @@
 // Each piece opens at reading size and stays on the desk's native dialog stack.
+const handset = (x, art) =>
+  `<g transform="translate(${x} 4)"><path d="M6 0H42Q48 0 48 6V73Q48 79 42 79H6Q0 79 0 73V6Q0 0 6 0ZM6 8H42V66H6ZM20 73H27"/>${art}</g>`;
+const letter = '<path fill="#d1f865" d="M0 0H31V21H0Z"/><path d="M1 1L15 12L30 1"/>';
+const linking = svg(
+  handset(8, '<path d="M16 26V30M32 26V30M13 40Q24 53 35 40"/>') +
+    '<path d="M71 47Q129 14 195 46M182 32L196 46L177 49" stroke-dasharray="4 5"/>' +
+    handset(211, "") +
+    `<g class="invitation">${letter}</g>`,
+  "0 0 267 87",
+);
+
 renderers.mike = () => {
   const sample = $("#desk .idcard").cloneNode(true);
   sample.querySelector(".pass").innerHTML = "<span>Products / Design / Research</span><i></i>";
@@ -8,15 +19,10 @@ renderers.mike = () => {
    <div class="reversible">
     <div class="badge-back">
       <div class="stamp"><div><img src="assets/kid.svg" alt="k-ID"></div><span>Head of Product <span class="extended">&nbsp; / &nbsp; 2025 to now</span></span></div>
-      <p class="scope">My team of seven helps apps and games adapt to each user’s age.</p>
+      <p class="scope">An app should work differently at 13 and 30.</p>
       <div class="invite">
-        <div><h3>Can I still play?</h3><p>While a parent decides about voice chat, their kid can join the game.</p></div>
-        <div class="demo">
-          <div class="feature" aria-live="polite" aria-atomic="true">
-            <span>Game <b>On</b></span><span>Voice chat <b class="chat-state">Off</b></span>
-          </div>
-          <button class="replay" type="button">Parent approves</button>
-        </div>
+        <div><h3>Who’s signed in?</h3><p>The teen. In my prototype, they invite a parent.</p></div>
+        <div class="handoff" aria-hidden="true">${linking}<span><span>Teen</span><span>Parent</span></span></div>
       </div>
       <a class="honor" href="https://time.com/collections/best-inventions-2025/7318479/k-id/"><strong>TIME</strong> Best Inventions 2025 ↗︎</a>
     </div>
@@ -44,15 +50,14 @@ renderers.mike = () => {
   </div>
  </div>
   <div class="lab-note" hidden>
-   <h3>How does one developer do that?</h3>
-   <p>We built Kai to keep up with the rules in 200+ markets. One SDK adapts features by age and country. Enterprise teams can set permissions across all their apps.</p>
-   <div><a href="https://k-id.com/kai">Explore Kai ↗︎</a><a href="https://gamesbeat.com/how-k-id-is-bringing-compliance-into-the-ai-development-stack-gamesbeat-summit-recap/">My GamesBeat demo ↗︎</a></div>
+   <h3>I started our product lab at k-ID.</h3>
+   <p>We built Kai so one developer can adapt a web app by age and country.</p>
+   <div><a href="https://k-id.com/kai">Explore Kai ↗︎</a></div>
   </div>
  </div>
  <div class="carry-links"><a href="files/Resume.pdf">Résumé ↗︎</a><a href="https://linkedin.com/in/mikemongeau">LinkedIn ↗︎</a><a href="mailto:mike@mikemongeau.com">Email Mike ↗︎</a></div>
  </div>`;
   const sleeve = current(".sleeve"),
-    replay = current(".replay"),
     backFace = current(".badge-back"),
     turn = current(".turn-pass");
   function flip() {
@@ -63,21 +68,10 @@ renderers.mike = () => {
     current(".badge-front").setAttribute("aria-hidden", String(!front));
     turn.textContent = front ? "Flip back" : "Flip";
     cue("return");
-    if (!front) setVoice(false);
   }
   turn.onclick = flip;
   current(".reversible").onclick = (e) => {
     if (!e.target.closest("button, a")) flip();
-  };
-  function setVoice(value) {
-    current(".demo").classList.toggle("approved", value);
-    current(".chat-state").textContent = value ? "On" : "Off";
-    replay.textContent = value ? "Reset example" : "Parent approves";
-  }
-  replay.onclick = () => {
-    setVoice(!current(".demo").classList.contains("approved"));
-    tapFlash(current(".chat-state"));
-    cue("press");
   };
   return {
     key(e) {
@@ -101,8 +95,8 @@ renderers.news = (option) => {
     ],
     [
       "NEXT.TXT",
-      "I took a job in support.",
-      "The same year I sold the site, I joined Microsoft. I went from answering the phone to debugging other people’s code, then to helping decide how we’d change the product.",
+      "I joined Microsoft.",
+      "That same year, I started answering support calls. How many times should we answer the same question before we fix the product?",
     ],
   ];
   stage.innerHTML = `<div class="archive">
@@ -155,13 +149,14 @@ renderers.ai = () => {
  </div>`;
   const sheets = [
     `<div class="scribbled">${strike("Did we close the ticket?")}<br><b>Did the customer use it?</b></div>
-    <p>At Microsoft 365 I built an applied AI team. We tested whether customers used more of the product when support agents could draw on AI recommendations.</p>
+    <p>At Microsoft&nbsp;365, I built an applied AI team. We gave support agents suggestions and measured what customers used after the call.</p>
     ${chart}
     <div class="finding"><b>+15%</b> adoption vs. control</div>`,
     `<div class="scribbled">One more question.<br><b>Did it help us grow?</b></div>
     <div class="seats">1.3M</div>
     <div class="finding"><b>paid seats added</b></div>
-    <p>Which recommendations deserved a second look? I designed the scorecards our reviewers used to flag weak suggestions so we could improve them.</p>`,
+    <div class="program-scope">across the Microsoft 365 program</div>
+    <p>I designed the scorecards our reviewers used to flag bad advice. That showed my team which suggestions to fix.</p>`,
   ];
   let n = 0;
   stage.innerHTML = `<div class="experiment" data-lift>
@@ -169,7 +164,8 @@ renderers.ai = () => {
     <div class="org"><div class="reporttitle"><i></i> Microsoft 365</div><span>2019 / 22</span></div>
     <div class="test-heading"><span>Applied AI</span><span class="folio-title"></span></div>
     <div class="report-content" aria-live="polite"></div>
-    <button class="fold">Turn page <span>↗︎</span></button>
+    <div class="page-links"><button class="fold">Turn page <span>↗︎</span></button>
+    <button class="to-xbox" hidden>Xbox Family →</button></div>
   </article>
   <button class="binder" aria-label="Turn page at the paper clip"><span class="paperclip"></span></button>
  </div>`;
@@ -178,7 +174,8 @@ renderers.ai = () => {
   function show() {
     current(".folio-title").textContent = n ? "02 / Growth" : "01 / Experiment";
     data.innerHTML = sheets[n];
-    button.innerHTML = (n ? "Back to the experiment" : "See the growth result") + " <span>↗︎</span>";
+    button.innerHTML = n ? "← Experiment" : "See the growth result <span>↗︎</span>";
+    current(".to-xbox").hidden = !n;
     restart(current(".folio"), "turn-sheet");
   }
   function turn() {
@@ -188,6 +185,7 @@ renderers.ai = () => {
   }
   button.onclick = turn;
   current(".binder").onclick = turn;
+  current(".to-xbox").onclick = () => switchTo("xbox");
   show();
   return {
     key(e) {
@@ -201,13 +199,13 @@ renderers.ai = () => {
 
 // The screen and the controller operate the same three views. Actual gamepads
 // are only sampled while this object is up, and never required.
-renderers.xbox = (option) => {
+renderers.xbox = () => {
   const views = [
     [
       "a",
       "App",
-      "Where did we lose parents?",
-      "I led Xbox Family. I interviewed parents and used machine learning to sort through thousands of app reviews. We rebuilt the core flows and brought the app back to 4.2+ stars.",
+      "What gets fixed first?",
+      "I led five PMs on Xbox Family. We used parent interviews and thousands of reviews to decide what to rebuild. The app climbed back to 4.2+ stars.",
       "+21%",
       "monthly active users, year over year",
     ],
@@ -222,8 +220,8 @@ renderers.xbox = (option) => {
     [
       "y",
       "Team",
-      "A parent changes a setting on their phone.",
-      "It has to work on the console. I led five product managers across the Xbox Family app, Family Services and Identity. Each team shipped on a different schedule.",
+      "How do you keep both screens in sync?",
+      "A parent changes a setting on their phone. It has to work on their kid’s console. I led the PMs coordinating the app, family services and identity.",
       "3",
       "engineering teams across console, PC and mobile",
     ],
@@ -243,15 +241,16 @@ renderers.xbox = (option) => {
   ];
   stage.innerHTML = `<div class="console">
    <div class="projection">
-     <div class="game-brand"><b>Xbox Family</b><span>2022 / 2025</span></div>
+     <div class="game-brand"><b>Xbox Family</b><button class="to-mike">Next, k-ID →</button></div>
      <div class="xread" aria-live="polite"></div>
      <div class="map" role="group" aria-label="Xbox Family stories">${[...views, ["b", "Back"]].map(([k, label]) => `<button data-code="${k}"><i>${k.toUpperCase()}</i>${label}</button>`).join("")}</div>
    </div>
    <div class="controller" data-lift>
-    <img src="assets/xbox.webp" draggable="false" alt="">
+    <img src="assets/xbox.webp" draggable="false" alt=""><span class="keycaps" aria-hidden="true"></span>
     ${keys.map(([k, label, x, y]) => `<button aria-label="${label}" style="left:${x}%;top:${y}%" data-xkey="${k}"></button>`).join("")}
    </div>
  </div>`;
+  current(".to-mike").onclick = () => switchTo("mike");
   const box = current(".xread"),
     shell = current(".controller");
   box.innerHTML = views
@@ -287,7 +286,7 @@ renderers.xbox = (option) => {
       cue("pad");
     }
   };
-  act(option === "app" ? "a" : "y", true);
+  act("a", true);
   current(".map").onclick = (e) => {
     const el = e.target.closest("[data-code]");
     if (el) act(el.dataset.code);
