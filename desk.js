@@ -1,0 +1,755 @@
+const $ = (s) => document.querySelector(s);
+const desk = $("#desk"),
+  room = $("#room");
+function wire() {
+  const d = desk.getBoundingClientRect(),
+    b = $(".zune i").getBoundingClientRect(),
+    k = d.width / 1500;
+  const x = (b.left + b.width * 0.17 - d.left) / k,
+    y = (b.top - b.height * 0.24 - d.top) / k;
+  $("#cord").setAttribute(
+    "d",
+    `M${x} ${y + 6}c-9 -40 -63 -19 -110 -43s-68 -85 14 -97 184 17 186 -56 -133 -90 -211 -44 -60 144 74 127 172 -135 58 -227 -227 -50 -370 -240`,
+  );
+  $(".wire svg").style.transformOrigin = "0 0";
+  $(".wire svg").style.transform = "scale(" + k + ")";
+}
+const observer = new ResizeObserver(wire);
+observer.observe(desk);
+observer.observe($(".zune"));
+window.addEventListener("load", wire);
+wire();
+const all = (s) => [...document.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const modal = $("#detail"),
+  list = $("#list"),
+  sound = $("#sound"),
+  notes = $("#notes"),
+  restore = $("#restore");
+const audioEngine = window.AudioContext || window.webkitAudioContext;
+let audio,
+  enabled = true,
+  hold = null,
+  trigger = null,
+  originRow = null,
+  skipClick = false;
+function ready() {
+  if (!enabled || !audioEngine) return;
+  try {
+    audio ||= new audioEngine();
+    if (audio.state !== "running") audio.resume().catch(() => {});
+  } catch {
+    sound.hidden = true;
+  }
+}
+// Short, non-musical impact sounds. A page, a spring and a pencil leave
+// different envelopes. Allocate a single buffer only after a user gesture.
+const materials = {
+  lift: 0.142,
+  return: 0.12,
+  press: 0.054,
+  leaf: 0.205,
+  metal: 0.212,
+  graphite: 0.13,
+  pad: 0.072,
+};
+function cue(kind = "press") {
+  ready();
+  if (!audio || !enabled) return;
+  const len = materials[kind] || materials.press,
+    rate = audio.sampleRate;
+  const buf = audio.createBuffer(1, Math.floor(len * rate), rate);
+  const data = buf.getChannelData(0);
+  let smooth = 0,
+    slow = 0;
+  for (let i = 0; i < data.length; i++) {
+    const t = i / rate,
+      h = t / len;
+    const noise = Math.random() - 0.5;
+    smooth += 0.31 * (noise - smooth);
+    slow += 0.064 * (smooth - slow);
+    const thin = noise - smooth,
+      thick = smooth - slow;
+    const hit = (1 - h) ** 3;
+    switch (kind) {
+      case "leaf": {
+        const curve = Math.sin(Math.PI * h) ** 2;
+        data[i] = curve * (0.16 * thick + 0.056 * thin) * (0.76 + 0.24 * Math.cos(45 * h * h));
+        break;
+      }
+      case "metal": {
+        const stop = Math.max(0, t - 0.145);
+        const spring = stop > 0 ? Math.exp(-stop * 106) : 0;
+        data[i] =
+          0.048 * thin * Math.sin(Math.PI * h) ** 2 +
+          0.175 * thick * hit +
+          0.076 * hit * Math.sin(6419 * t) +
+          spring * (0.15 * Math.sin(2553 * stop) + 0.23 * smooth);
+        break;
+      }
+      case "graphite":
+        data[i] = 0.125 * thin * Math.sin(Math.PI * h) ** 2 * (0.67 + 0.33 * Math.sin(23 * h * h));
+        break;
+      case "pad":
+        data[i] = 0.21 * thin * Math.exp(-t * 225) + hit * (0.15 * Math.sin(1480 * t) + 0.18 * thick);
+        break;
+      default:
+        data[i] =
+          hit *
+          (smooth * (kind === "lift" ? 0.54 : 0.31) +
+            0.118 *
+              Math.sin(
+                Math.PI *
+                  2 *
+                  t *
+                  (kind === "lift" ? 180 + 800 * t : kind === "return" ? 154 - 250 * t : 338),
+              ));
+    }
+  }
+  const node = audio.createBufferSource();
+  node.buffer = buf;
+  node.connect(audio.destination);
+  node.start();
+}
+const pickupSound = (id) =>
+  cue(
+    {
+      news: "metal",
+      studio: "leaf",
+      bweep: "leaf",
+      squadly: "leaf",
+      ai: "leaf",
+      lead: "graphite",
+      xbox: "pad",
+    }[id] || "lift",
+  );
+if (!audioEngine) sound.hidden = true;
+function mark(value) {
+  document.body.classList.toggle("marked", value);
+  notes.setAttribute("aria-pressed", String(value));
+  document.dispatchEvent(new Event("desk-light"));
+  all("#desk [data-id]").forEach((el) => {
+    const s = stories[el.dataset.id],
+      tag = el.querySelector(".tag");
+    tag.textContent = value ? s.note : s.index;
+    if (value && s.subtitle) {
+      const label = document.createElement("small");
+      label.textContent = s.subtitle + " ";
+      tag.prepend(label);
+    }
+    tag.setAttribute("aria-hidden", String(!value));
+  });
+}
+function setMoved() {
+  document.body.classList.add("moved");
+  restore.hidden = false;
+}
+function reset(clearInk = true) {
+  all("#desk .thing").forEach((el) => {
+    el.style.removeProperty("--dx");
+    el.style.removeProperty("--dy");
+    el.style.removeProperty("z-index");
+  });
+  document.body.classList.remove("moved");
+  restore.hidden = true;
+  clearSketches(clearInk);
+  if (clearInk) document.dispatchEvent(new Event("desk-reset"));
+  else if (drawing.children.length || window.hasFish?.()) setMoved();
+  syncUndo();
+  wire();
+}
+let lastWidth = innerWidth;
+window.addEventListener("resize", () => {
+  if (innerWidth !== lastWidth) {
+    lastWidth = innerWidth;
+    reset(false);
+  }
+});
+desk.addEventListener("transitionend", (e) => {
+  if (e.target.matches(".zune")) wire();
+});
+restore.onclick = () => {
+  reset();
+  cue("return");
+};
+notes.onclick = () => {
+  mark(!document.body.classList.contains("marked"));
+  cue();
+};
+const stage = $("#object");
+let device = {},
+  activeId = "",
+  leaving = false;
+const renderers = {};
+const current = (s) => stage.querySelector(s);
+const svg = (paths, box = "0 0 220 100") =>
+  `<svg aria-hidden="true" viewBox="${box}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const linkRow = (id) =>
+  (stories[id].links || []).map(([name, url]) => `<a href="${url}">${name} ↗︎</a>`).join("");
+const restart = (el, name) => {
+  if (!el || reduce.matches) return;
+  el.classList.remove(name);
+  void el.offsetWidth;
+  el.classList.add(name);
+};
+const tapFlash = (el) => {
+  if (!el || reduce.matches) return;
+  el.animate(
+    [
+      { scale: ".93", filter: "brightness(.81)" },
+      { scale: "1", filter: "none" },
+    ],
+    { duration: 170 },
+  );
+};
+function setSound(value) {
+  enabled = value;
+  for (const el of [sound, $(".quiet")]) el.setAttribute("aria-pressed", String(enabled));
+  if (enabled) cue();
+  device.sound?.(enabled);
+}
+for (const el of [sound, $(".quiet")]) el.onclick = () => setSound(!enabled);
+const dropHover = () => all(".hover,.pressed").forEach((n) => n.classList.remove("hover", "pressed"));
+function motion(item, returning = false) {
+  const target = current("[data-lift]") || stage.firstElementChild;
+  if (reduce.matches || !item || !target) return;
+  const a = item.getBoundingClientRect(),
+    b = target.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  const x = a.left + a.width / 2 - b.left - b.width / 2,
+    y = a.top + a.height / 2 - b.top - b.height / 2;
+  const frames = [
+    {
+      translate: `${x}px ${y}px`,
+      scale: String(Math.min(1.2, a.width / b.width)),
+      rotate: `${getComputedStyle(item).getPropertyValue("--r") || 0}deg`,
+    },
+    { translate: "0 0", scale: "1", rotate: "0deg" },
+  ];
+  return target.animate(returning ? frames.reverse() : frames, {
+    duration: returning ? 178 : 405,
+    easing: returning ? "cubic-bezier(.57,.04,.8,.52)" : "cubic-bezier(.18,.8,.24,1)",
+    fill: "backwards",
+  });
+}
+function present(id, option) {
+  if (leaving) return;
+  device.destroy?.();
+  device = {};
+  activeId = id;
+  modal.dataset.id = id;
+  $("#storytitle").textContent = stories[id].title;
+  stage.replaceChildren();
+  device = renderers[id](option) || {};
+  modal.querySelector(".read").scrollTop = 0;
+}
+function switchTo(id, option) {
+  present(id, option);
+  modal.querySelector(".close").focus({ preventScroll: true });
+  pickupSound(id);
+}
+function openItem(id, source, option) {
+  if (leaving || modal.open) return;
+  const item = $("#desk [data-id=" + id + "]").closest(".thing");
+  if (!list.open) trigger = source;
+  if (list.open) {
+    originRow = source;
+    list.close();
+  }
+  const close = modal.querySelector(".close");
+  close.setAttribute("aria-label", originRow ? "Return to index" : "Return to desk");
+  close.querySelector("span").textContent = originRow ? "Index" : "Desk";
+  dropHover();
+  present(id, option);
+  modal.showModal();
+  modal.querySelector(".read").scrollTop = 0;
+  motion(item);
+  pickupSound(id);
+}
+function back(d, after) {
+  if (!d.open || leaving) return;
+  const finish = () => {
+    d.close();
+    if (d === modal && originRow) {
+      list.showModal();
+      originRow.focus({ preventScroll: true });
+      originRow = null;
+    } else trigger?.focus({ preventScroll: true });
+    stage.replaceChildren();
+    modal.classList.remove("leaving");
+    leaving = false;
+    after?.();
+  };
+  cue("return");
+  if (d === list) return finish();
+  device.destroy?.();
+  device = {};
+  // Return to the visitor’s arrangement without letting the release tap hit the desk.
+  const item = $("#desk [data-id=" + activeId + "]").closest(".thing");
+  const flight = motion(item, true);
+  if (!flight) return finish();
+  leaving = true;
+  modal.classList.add("leaving");
+  flight.finished.then(finish, finish);
+}
+for (const d of [modal, list]) {
+  d.querySelector(".close").onclick = () => back(d);
+  d.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    back(d);
+  });
+  let outside = false;
+  const onMat = (el) => !el.closest("#object > *, .sheet, .rail, button, a");
+  d.addEventListener("pointerdown", (e) => {
+    outside = onMat(e.target);
+  });
+  d.addEventListener("click", (e) => {
+    if (outside && onMat(e.target)) back(d);
+    outside = false;
+  });
+}
+$("#index").onclick = (e) => {
+  trigger = e.currentTarget;
+  list.showModal();
+  $(".sheet .read").scrollTop = 0;
+  cue("lift");
+};
+$("#plain-index").onclick = (e) => {
+  const expanded = list.classList.toggle("reading");
+  e.currentTarget.setAttribute("aria-pressed", String(expanded));
+  e.currentTarget.textContent = expanded ? "Hide stories" : "Read all stories";
+  cue();
+};
+for (const [id, s] of Object.entries(stories)) {
+  const target = $("#desk [data-id=" + id + "]");
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.setAttribute("aria-hidden", "true");
+  tag.textContent = s.index;
+  target.append(tag);
+  const alternate = target.getAttribute("aria-label");
+  target.removeAttribute("aria-label");
+  if (id !== "mike" && id !== "ai") {
+    const text = document.createElement("span");
+    text.className = "sr";
+    text.textContent = alternate + ". ";
+    target.prepend(text);
+  }
+  target.setAttribute("aria-haspopup", "dialog");
+  const row = document.createElement("button");
+  row.innerHTML = s.index + "<span>" + s.when + "</span>";
+  row.dataset.go = id;
+  row.onclick = () => openItem(id, row);
+  const body = document.createElement("div");
+  body.className = "item-text";
+  body.innerHTML =
+    s.body
+      .split("\n")
+      .map((p) => "<p>" + p + "</p>")
+      .join("") + `<div class="links">${linkRow(id)}</div>`;
+  $(["studio", "bweep", "squadly"].includes(id) ? "#offlist" : "#joblist").append(row, body);
+}
+const tankRow = document.createElement("button");
+tankRow.dataset.go = "tank";
+tankRow.innerHTML = "Ink Tank<span>Try a sketch</span>";
+tankRow.onclick = () => openItem("studio", tankRow, "tank");
+$("#offlist").append(tankRow);
+const px = (el, key) => parseFloat(el.style.getPropertyValue(key)) || 0;
+desk.addEventListener("pointerover", (e) => {
+  if (hold || e.pointerType !== "mouse") return;
+  const item = e.target.closest(".thing");
+  if (!item) return;
+  dropHover();
+  item.classList.add("hover");
+  e.target.closest(".sticker")?.classList.add("hover");
+});
+desk.addEventListener("pointerout", (e) => {
+  if (!hold && e.target.closest(".thing") !== e.relatedTarget?.closest?.(".thing")) dropHover();
+});
+function cancel() {
+  stroke = null;
+  if (!hold) return;
+  hold.item.classList.remove("drag", "pressed");
+  hold = null;
+  wire();
+}
+function limit(n, a, b) {
+  return Math.max(a, Math.min(b, n));
+}
+desk.addEventListener("pointerdown", (e) => {
+  const item = e.target.closest(".thing");
+  if (e.target.closest("[data-sketch]")) skipClick = false;
+  if (!item || !e.isPrimary || e.button !== 0) return;
+  ready();
+  dropHover();
+  skipClick = false;
+  const rect = item.getBoundingClientRect();
+  hold = {
+    item,
+    rect,
+    x: e.clientX,
+    y: e.clientY,
+    dx: px(item, "--dx"),
+    dy: px(item, "--dy"),
+    id: e.pointerId,
+  };
+  e.target.closest("[data-id]")?.setPointerCapture(e.pointerId);
+  if (!e.target.closest("[data-id]")) item.setPointerCapture(e.pointerId);
+  item.classList.add("pressed");
+});
+desk.addEventListener("pointermove", (e) => {
+  if (!hold || e.pointerId !== hold.id) return;
+  const { item, x, y, rect, dx, dy } = hold;
+  if (
+    e.pointerType === "touch" &&
+    !hold.drag &&
+    getComputedStyle(item).touchAction.includes("pan-y") &&
+    Math.abs(e.clientY - y) > Math.abs(e.clientX - x)
+  )
+    return;
+  if (!hold.drag && Math.hypot(e.clientX - x, e.clientY - y) < 9) return;
+  if (!hold.drag) {
+    hold.drag = true;
+    reveal(item);
+    // Preserve a small bounded stacking order even after repeated re-arrangement.
+    all("#desk .thing")
+      .filter((other) => other !== item)
+      .sort(
+        (a, b) =>
+          (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0),
+      )
+      .forEach((el, i) => (el.style.zIndex = i + 1));
+    item.style.zIndex = 7;
+    item.classList.add("drag");
+    item.classList.remove("pressed");
+    cue();
+    setMoved();
+  }
+  const bounds = room.getBoundingClientRect();
+  const margin = Math.max(0, Math.min(rect.width - 55, rect.width - bounds.width * 0.25));
+  const sx = limit(
+    e.clientX - x,
+    bounds.left - rect.left - margin + 3,
+    bounds.right - rect.right + margin - 3,
+  );
+  const sy = limit(e.clientY - y, bounds.top - rect.top + 6, bounds.bottom - rect.bottom - 8);
+  item.style.setProperty("--dx", dx + sx + "px");
+  item.style.setProperty("--dy", dy + sy + "px");
+  if (item.classList.contains("zune")) wire();
+  if (item.classList.contains("pen")) draw(item);
+});
+desk.addEventListener("pointerup", (e) => {
+  if (!hold || e.pointerId !== hold.id) return;
+  skipClick = Boolean(hold.drag);
+  // On a phone, a comfortable horizontal pull is enough to expose the whole diagram.
+  if (hold.drag && hold.item.dataset.id === "mike" && innerWidth <= 600) {
+    const item = hold.item,
+      dx = px(item, "--dx");
+    if (Math.abs(dx) > innerWidth * 0.22) {
+      const side = Math.sign(dx);
+      item.style.setProperty("--dx", side * innerWidth * 0.675 + "px");
+    }
+  }
+  cancel();
+  if (skipClick) cue("return");
+});
+desk.addEventListener("pointercancel", cancel);
+desk.addEventListener("lostpointercapture", cancel);
+desk.addEventListener("touchend", ready, { passive: true });
+desk.addEventListener("click", (e) => {
+  // Open on click, after Safari has resolved the touch hit target. Opening on
+  // pointerup can send the follow-up synthetic click through to the new dialog.
+  const el = e.target.closest("[data-id], .cover") || e.target.closest(".book")?.querySelector(".cover");
+  const once = skipClick;
+  skipClick = false;
+  if (el && (e.detail === 0 || !once)) {
+    const id = el.dataset.id || "studio";
+    const option = el.classList.contains("cover")
+      ? "musings"
+      : id === "xbox" && notes.getAttribute("aria-pressed") === "true"
+        ? "app"
+        : undefined;
+    openItem(id, el, option);
+  }
+});
+window.addEventListener("blur", () => {
+  cancel();
+  dropHover();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("sketching")) {
+    endDoodle();
+    return;
+  }
+  if (e.key === "Escape" && !modal.open && !list.open) {
+    if (hold) cancel();
+    else if (document.body.classList.contains("marked")) mark(false);
+    else if (document.body.classList.contains("moved")) reset(false);
+  }
+});
+
+// A physical clue stays put when its object moves. The dialogs contain the same facts.
+const inkNS = "http://www.w3.org/2000/svg";
+const handwriting = {
+  mike: `<text x="157" y="25">Who’s already in the app?</text>
+ <path d="M34 39q21 -3 49 -1l1 66q-26 2 -50 0zM39 46l39 -1 1 46 -41 1zM57 98h5M226 37l51 1 -1 66 -50 -1zM232 44l39 1 -1 46 -39 -1zM249 97l6 1"/>
+ <path d="M49 72q12 12 20 -2M53 59v3m12 -3v3M239 70l10 10 15 -19M98 71q52 -28 111 -1m-11 -12 13 13 -20 3"/>
+ <text x="60" y="127">Teen</text><text x="157" y="54" class="tiny">invites</text><text x="252" y="127">Parent</text>`,
+  xbox: `<text x="156" y="35">Talk to parents first.</text>
+ <path d="M66 43q74 -5 181 -3M32 102Q95 70 151 87T276 53m-27 5 27 -6 -7 26"/>
+ <text x="176" y="132">+21% monthly users</text>`,
+  support: `<text x="155" y="22">What will the</text><text x="155" y="66">next person</text><text x="155" y="111">get stuck on?</text><path d="M49 125q85 -10 195 -3"/>`,
+  ai: `<text x="155" y="32">Was it useful?</text><path d="M25 43q117 -6 241 -4M77 49q-6 29 21 37m-7 -11 8 12 -16 3"/><text x="186" y="124">+15% adoption</text>`,
+  news: `<text x="154" y="28">15K+ visits / mo.</text><text x="154" y="75">5K+ people</text><path d="M36 85q110 -5 239 -2"/><text x="160" y="130">Sold it in 2006.</text>`,
+  studio: `<path d="M36 43c-4 -51 64 -52 65 -7s-61 54 -65 7M210 40c-5 -46 61 -53 67 -9s-62 56 -67 9M111 42q32 -8 87 -3m-13 -10 14 11 -14 8M59 30v4m19 -4v4M58 51q8 13 22 0M230 28v4m22 -4v4M229 46q12 18 25 1"/><text x="158" y="122">Hold to talk.</text>`,
+};
+let stroke = null;
+const drawing = document.createElementNS(inkNS, "svg");
+drawing.classList.add("drawing");
+drawing.setAttribute("aria-hidden", "true");
+room.prepend(drawing);
+function draw(item) {
+  const tip = item.querySelector("img").getBoundingClientRect(),
+    bounds = room.getBoundingClientRect();
+  const rad = (parseFloat(getComputedStyle(item).getPropertyValue("--r")) * Math.PI) / 180;
+  const x = tip.left - bounds.left + item.querySelector("img").offsetWidth * 0.5 * Math.cos(rad),
+    y = tip.bottom - bounds.top - 2;
+  if (!drawing.children.length)
+    drawing.setAttribute("viewBox", "0 0 " + bounds.width + " " + bounds.height);
+  const box = drawing.viewBox.baseVal;
+  const dx = ((x * box.width) / bounds.width).toFixed(1),
+    dy = ((y * box.height) / bounds.height).toFixed(1);
+  if (!stroke) {
+    stroke = document.createElementNS(inkNS, "path");
+    stroke.setAttribute("d", "M" + dx + " " + dy);
+    drawing.append(stroke);
+    syncUndo();
+  } else {
+    stroke.setAttribute("d", stroke.getAttribute("d") + " L" + dx + " " + dy);
+  }
+}
+function reveal(item) {
+  const id = item.dataset.id || "studio";
+  if (!handwriting[id] || desk.querySelector('[data-sketch="' + id + '"]')) return;
+  const el = document.createElement("button");
+  el.dataset.sketch = id;
+  el.setAttribute("aria-haspopup", "dialog");
+  const storyId = id === "studio" ? "bweep" : id;
+  el.onclick = (event) => {
+    if (event.detail === 0 || !skipClick) openItem(storyId, el, id === "xbox" ? "app" : undefined);
+  };
+  const w = item.offsetWidth,
+    small = id === "support";
+  el.style.cssText =
+    "width:" +
+    Math.round(w * (small ? 1.02 : 0.82)) +
+    "px;left:" +
+    item.offsetLeft +
+    "px;top:" +
+    item.offsetTop +
+    "px;";
+  el.innerHTML = '<svg viewBox="0 0 310 145" fill="none">' + handwriting[id] + "</svg>";
+  el.setAttribute(
+    "aria-label",
+    [...el.querySelectorAll("text")].map((el) => el.textContent).join(" ") +
+      ". Open " +
+      stories[storyId].index,
+  );
+  desk.insertBefore(el, desk.querySelector(".thing"));
+}
+drawing.setAttribute("preserveAspectRatio", "none");
+function syncUndo() {
+  $("#undo").hidden = !drawing.children.length;
+}
+$("#undo").onclick = () => {
+  drawing.lastElementChild?.remove();
+  syncUndo();
+  if ($("#undo").hidden) restore.focus({ preventScroll: true });
+  cue("return");
+};
+function clearSketches(clearInk) {
+  all("[data-sketch]").forEach((el) => el.remove());
+  if (clearInk) drawing.replaceChildren();
+  stroke = null;
+}
+
+// Keep the order predictable in WebKit even with system Tab navigation for
+// buttons turned off. The native dialog still owns focus and Escape.
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  const active = document.activeElement;
+  const popup = document.querySelector("dialog[open]");
+  if (popup && e.key === "Tab") {
+    const controls = [...popup.querySelectorAll("button,summary,a[href],input,[tabindex]")].filter(
+      (el) =>
+        el.tabIndex >= 0 &&
+        !el.disabled &&
+        !el.closest("[inert]") &&
+        el.getClientRects().length &&
+        getComputedStyle(el).visibility !== "hidden",
+    );
+    const i = controls.indexOf(active);
+    const next = i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
+    e.preventDefault();
+    controls[next]?.focus();
+    return;
+  }
+  if (popup === modal && device.key?.(e)) {
+    e.preventDefault();
+    return;
+  }
+  if (popup === modal && active.matches("input")) return;
+  if (popup === modal || (popup === list && list.classList.contains("reading") && !active.dataset.go)) {
+    const body = popup.querySelector(".read");
+    const page = Math.max(60, body.clientHeight - 48);
+    const distance = {
+      ArrowDown: 42,
+      ArrowUp: -42,
+      PageDown: page,
+      PageUp: -page,
+      Home: -body.scrollHeight,
+      End: body.scrollHeight,
+    }[e.key];
+    if (distance !== undefined && body.scrollHeight > body.clientHeight) {
+      e.preventDefault();
+      body.scrollTop += distance;
+    }
+    return;
+  }
+  if (!popup && !active.closest?.("#desk [data-id]")) return;
+  const controls = all(popup ? "#list .read button" : "#desk button[data-id]");
+  const i = controls.indexOf(active),
+    delta = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!delta && e.key !== "Home" && e.key !== "End") return;
+  e.preventDefault();
+  let n =
+    i < 0 ? (delta === -1 ? controls.length - 1 : 0) : (i + delta + controls.length) % controls.length;
+  if (e.key === "Home") n = 0;
+  if (e.key === "End") n = controls.length - 1;
+  controls[n].focus();
+});
+
+// A soft paper edge indicates clipped copy, including when a disclosure opens.
+all("#list .read").forEach((el) => {
+  const update = () => {
+    el.classList.toggle("scrolled", el.scrollTop > 2);
+    el.classList.toggle("continues", el.scrollHeight - el.scrollTop > el.clientHeight + 3);
+  };
+  el.addEventListener("scroll", update, { passive: true });
+  const size = new ResizeObserver(update);
+  size.observe(el);
+  for (const child of el.children) size.observe(child);
+});
+// The handwritten cue doubles as a single-press alternative to dragging.
+$(".hint").addEventListener("click", (e) => {
+  const phone = matchMedia(
+    "(max-aspect-ratio:665/1000),(max-width:600px) and (orientation:portrait)",
+  ).matches;
+  const item = phone ? $("#desk .xbox") : $("#desk .badge");
+  reveal(item);
+  setMoved();
+  item.style.zIndex = 7;
+  item.style.setProperty("--dx", (phone ? -0.6 : 0.375) * desk.offsetWidth + "px");
+  cue("press");
+  if (!e.detail) restore.focus({ preventScroll: true });
+});
+
+// Explicit drawing mode works from any empty spot, as well as by dragging
+// the pencil on the normal desk. The lines survive a rotation and feed Pictures.
+let penLine, writingPointer;
+const toolsBar = $("#pencase");
+function syncTools() {
+  const empty = !drawing.children.length;
+  for (const selector of ["#undo-ink", "#clear-ink", "#send-ink"]) $(selector).disabled = empty;
+  syncUndo();
+}
+function beginDoodle() {
+  dropHover();
+  document.body.classList.add("sketching");
+  toolsBar.hidden = false;
+  desk.inert = true;
+  syncTools();
+  $("#done-ink").focus({ preventScroll: true });
+}
+function endDoodle() {
+  penLine = null;
+  writingPointer = undefined;
+  toolsBar.hidden = true;
+  desk.inert = false;
+  document.body.classList.remove("sketching");
+  if (drawing.children.length) setMoved();
+  syncUndo();
+  $("#desk .pen").focus({ preventScroll: true });
+  cue("return");
+}
+function penPoints(e) {
+  const b = drawing.getBoundingClientRect();
+  if (!drawing.children.length) drawing.setAttribute("viewBox", "0 0 " + b.width + " " + b.height);
+  const u = drawing.viewBox.baseVal;
+  return (
+    (((e.clientX - b.x) * u.width) / b.width).toFixed(1) +
+    " " +
+    (((e.clientY - b.y) * u.height) / b.height).toFixed(1)
+  );
+}
+function pathOnMat(d) {
+  const line = document.createElementNS(inkNS, "path");
+  line.setAttribute("d", d);
+  drawing.append(line);
+  syncTools();
+  return line;
+}
+drawing.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  writingPointer = e.pointerId;
+  drawing.setPointerCapture(writingPointer);
+  penLine = pathOnMat("M" + penPoints(e) + "l.1 0");
+  cue("graphite");
+};
+drawing.onpointermove = (e) => {
+  if (!penLine || writingPointer !== e.pointerId) return;
+  const pts = e.getCoalescedEvents?.() || [];
+  penLine.setAttribute(
+    "d",
+    penLine.getAttribute("d") + (pts.length ? pts : [e]).map((p) => "L" + penPoints(p)).join(" "),
+  );
+};
+drawing.oncontextmenu = (e) => e.preventDefault();
+drawing.onpointerup =
+  drawing.onlostpointercapture =
+  drawing.onpointercancel =
+    () => {
+      penLine = null;
+    };
+$("#trace").onclick = () => {
+  const b = drawing.getBoundingClientRect();
+  if (!drawing.children.length) drawing.setAttribute("viewBox", "0 0 " + b.width + " " + b.height);
+  const { width: w, height: h } = drawing.viewBox.baseVal;
+  const scale = Math.min(w * 0.53, h * 0.55) / 204;
+  const u = ((drawing.children.length % 3) - 1) * 0.1;
+  pathOnMat(
+    defaultFish.replace(
+      /(-?\d+) (-?\d+)/g,
+      (_, x, y) =>
+        (Number(x) * scale + w * (0.5 + u) - 97 * scale).toFixed(1) +
+        " " +
+        (Number(y) * scale + h * (0.5 + u) - 42 * scale).toFixed(1),
+    ),
+  );
+  cue("graphite");
+};
+$("#undo-ink").onclick = () => {
+  drawing.lastElementChild?.remove();
+  syncTools();
+  cue();
+};
+$("#clear-ink").onclick = () => {
+  drawing.replaceChildren();
+  syncTools();
+  cue();
+};
+$("#done-ink").onclick = endDoodle;
+$("#send-ink").onclick = () => {
+  endDoodle();
+  openItem("support", $("#desk .pen"), "tank");
+};
