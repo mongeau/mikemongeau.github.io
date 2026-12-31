@@ -49,9 +49,6 @@ function swim(el) {
 }
 const crossing = svg('<path d="M3 15Q128 7 229 9L63 14 222 5M37 5L148 11"/>', "0 0 233 19");
 const strike = (copy) => `<span class="struck">${copy}${crossing}</span>`;
-const aircraft = handArt(
-  "M17 65L98 41 84 5L99 6 137 30Q188 8 200 18T151 53L135 90 122 93 124 61 47 76 26 87 17 86 28 73 9 64M170 26L178 32M71 80L27 99M182 55L161 69",
-);
 const pickles = handArt(
   "M21 19H82L80 28L22 27ZM26 29Q13 38 18 77T30 91H74Q86 91 84 66L83 40 77 29M18 47L83 48M18 73L83 75M29 67Q33 46 39 59T45 67M56 53L69 69M57 68L70 55M102 52L164 47 149 37M165 48L150 59M176 15Q214 2 210 32L205 81Q202 93 173 87L174 23ZM187 31Q174 40 188 56T201 51M184 78H192",
 );
@@ -60,90 +57,80 @@ const friends = handArt(
 );
 const thoughts = [
   {
-    old: "Works on five devices.",
-    head: "Play anywhere.",
-    body: "I’m on a plane. I’ve got my handheld. No Wi-Fi. Can I pick up where I left off?",
-    footer: "There’s your acceptance test.",
-    art: aircraft,
-  },
-  {
-    old: "I love this idea.",
-    head: "What would kill it?",
-    body: "When I catch myself explaining why the customer misunderstood my idea, I know I’m cooked.",
-    footer: "Somebody else gets the next interview.",
+    old: "Manage the backlog.",
+    head: "Manage belief.",
+    body: "I know it’s working when the team kills my favorite feature to keep a promise we made.",
+    footer: "Give me a minute. I loved that thing.",
     art: handArt(
       "M24 40C4 15 41 -2 54 24C69 -2 108 16 83 42L54 71ZM16 80L99 6M110 27L179 23M115 48L167 45M118 65L148 66M175 60L188 75L212 36",
     ),
   },
   {
-    old: "Everybody nodded.",
-    head: "Who believes in it?",
-    body: "A kid needs permission for voice chat. Who’s arguing to keep the game on?",
-    footer: "If it has to be me, I’ve got work to do.",
+    old: "Write the PRD.",
+    head: "Show me Tuesday.",
+    body: "Show me the spreadsheet you keep open next to the product you pay us for.",
+    footer: "What’s in column G?",
     art: handArt(
-      "M28 16L146 14L143 58L94 59L74 80L76 59L27 61ZM45 31L123 29M48 42L90 42M172 26C161 7 198 7 194 29C191 43 175 41 172 26M161 75C164 29 203 34 204 75M48 12L40 1M15 26L4 21",
+      "M9 14L176 11L179 82L10 86ZM10 33L175 30M10 51L176 48M9 69L177 66M33 14L34 84M56 14L58 85M80 13L81 85M103 12L105 84M127 12L129 83M151 11L153 82M167 17C157 12 154 30 168 26L168 22L164 22M159 6C139 6 148 39 172 34C194 30 187 1 159 5M214 53Q211 20 185 21L196 14M185 21L196 27",
     ),
+  },
+  {
+    old: "Save me time.",
+    head: "Leave me that hour.",
+    body: "Find me a dozen songs I forgot I loved. I’ll spend the next hour getting the order right.",
+    footer: "That’s the part I wanted to do.",
+    art: handArt("M28 25L31 79Q0 68 13 87Q31 99 31 77M28 26L77 12L79 64Q58 57 57 73Q64 88 79 69M30 36L76 23M98 23L184 21M98 49L196 46M99 74L175 73M187 69Q218 71 206 48L191 32M189 44L190 30L205 33"),
+  },
+  {
+    old: "Walk me through it.",
+    head: "Hand me the phone.",
+    body: "Let me tap the wrong thing before you explain how the prototype works.",
+    footer: "You only get to see that once.",
+    art: handArt("M64 90L60 9L124 5L127 89ZM68 19L116 16M68 76L118 74M87 83L96 82M79 30L105 29L106 48L78 49ZM141 89L100 61Q96 51 106 55L158 72L145 58Q144 49 154 53L190 72L202 91M93 55L90 66M88 53L77 58M106 47L116 43"),
+  },
+  {
+    old: "Just thinking out loud.",
+    head: "What if it were blue?",
+    body: "Takes me five seconds to say that. Depending on my title, it can cost somebody an afternoon.",
+    footer: "I try to go last.",
+    art: handArt("M39 19L81 16L87 60L45 64ZM44 26L76 22M48 35L81 27M45 43L83 36L46 51L83 42L47 56L85 49M91 33L131 31M120 23L132 32L121 41M169 17C127 14 125 83 171 82C215 81 215 14 169 17M169 25L168 52L186 62M155 8L182 7M169 8L169 16"),
+  },
+  {
+    old: "Write the pitch.",
+    head: "Text your brother.",
+    body: "You just found an app he’s going to love. What do you type above the link?",
+    footer: "There’s the first draft of your homepage.",
+    art: handArt("M22 13Q20 6 36 8L149 6Q165 4 164 17L165 48Q166 58 150 58L74 59L45 76L51 60L32 61Q20 62 22 46ZM38 26L139 23M39 42L105 40M122 75Q129 53 151 68L161 78Q162 92 149 92L136 86M167 69L180 58Q198 56 198 70L177 88Q168 92 162 83M142 74L175 76"),
   },
   {
     old: "Screen time’s up.",
     head: "It’s overtime.",
-    body: "Try telling a kid to quit with thirty seconds left in a tied game.",
-    footer: "I’d give parents a “finish this match” button.",
+    body: "A parent sees five more minutes. A kid sees three friends they’re about to let down.",
+    footer: "I’d build “Finish this match.”",
     art: handArt(
       "M44 16L176 13L180 78L42 81ZM55 25L168 23L169 69L55 72ZM72 34L85 33L85 45L74 46L72 58L87 57M132 33L146 31L146 43L132 45L131 57L149 57M109 39L111 39M109 51L111 51M22 40L7 36M27 62L16 70M190 37L210 28M190 55L206 61",
     ),
   },
   {
-    old: "AI suggestion accepted.",
-    head: "How much survived?",
-    body: "If a support agent hits Accept and rewrites the whole answer, do we count that as a win?",
-    footer: "Show me the edit.",
-    art: handArt(
-      "M14 17L87 13L89 84L16 87ZM27 33L74 30M28 48L68 45M30 61L51 61M96 47L121 47M112 37L124 48L114 55M132 15L204 12L205 82L135 86ZM141 31L192 28M142 47L191 46M143 64L181 61M140 24L185 36M142 38L193 52M141 57L178 68",
-    ),
+    old: "Prevent mistakes.",
+    head: "Let me get weird.",
+    body: "I’ll take a much bigger swing if I know I can get back to the version I love.",
+    footer: "Undo is a creative tool.",
+    art: handArt("M66 35C-4 19 21 99 59 83C110 64 26 38 47 76C64 98 123 5 86 17S86 95 135 69Q163 55 111 47T121 79M155 73C219 85 225 16 154 23L107 26M123 9L105 27L127 39"),
   },
   {
-    old: "Push-to-talk for Watch.",
-    head: "Do we need pickles?",
-    body: "That’s the whole demo for bweep. I’m in the aisle. Your phone’s in the other room.",
-    footer: "I need a yes or no before I get to checkout.",
-    art: pickles,
+    old: "We fixed everything.",
+    head: "I miss the rough cut.",
+    body: "A rough prototype makes me grin. I’ve also got twelve things I’d change.",
+    footer: "What if one of them is why I grinned?",
+    art: handArt("M5 32L24 31L29 16L34 40L41 7L47 52L54 22L61 31L71 29L77 18L82 41L89 13L95 32L109 31L114 22L120 43L129 28L143 30L151 19L158 32L171 33L181 10L188 50L195 29L211 29M6 77Q30 58 56 77T107 77T159 77T211 77"),
   },
   {
-    old: "Add a setting.",
-    head: "Who gets the switch?",
-    body: "A parent turns something off. What does the kid see when they try to use it?",
-    footer: "I’d sketch that screen first.",
-    art: handArt(
-      "M21 24L69 22C98 22 97 60 70 61L21 63C-2 61 -1 26 21 24M22 32C38 31 38 53 22 54C9 53 10 34 22 32M99 44L138 43M128 32L140 43L127 53M151 8L203 6L206 89L152 91ZM158 18L196 16L198 74L159 77ZM175 82L181 82M170 35C170 23 191 27 183 39L176 46L176 52M176 59L177 60",
-    ),
-  },
-  {
-    old: "Write the PRD.",
-    head: "Show me Tuesday.",
-    body: "I want to see the spreadsheet, the sticky note and the thing you copy and paste 40 times.",
-    footer: "Then I’ll open a doc.",
-    art: handArt(
-      "M20 8L142 9L140 82L19 86ZM21 27L141 26M20 45L140 42M24 65L141 63M49 11L51 85M87 11L88 82M135 39L202 29L211 76L191 91L144 96ZM192 90L189 74L210 75M151 53L189 46M156 65L181 61",
-    ),
-  },
-  {
-    old: "It only takes a day.",
-    head: "Which day?",
-    body: "Point to the work we’re moving. Now call the person who’s waiting for it.",
-    footer: "Still want to squeeze this in?",
-    art: handArt(
-      "M39 14L179 10L181 84L38 88ZM38 30L182 28M62 5L62 21M154 2L155 18M66 29L67 85M94 31L95 83M123 30L124 85M152 31L153 83M40 49L181 47M42 68L180 64M99 51L118 65M117 51L98 65M91 42C80 81 144 77 126 44C119 32 101 32 91 42",
-    ),
-  },
-  {
-    old: "I sweat the details.",
-    head: "Move the Zune.",
-    body: "I could write a paragraph about craft. Or you could drag the Zune an inch.",
-    footer: "Watch the cord.",
-    art: handArt(
-      "M102 6L155 8L154 90L102 89ZM109 16L149 17L147 55L108 54ZM124 63C144 59 144 83 127 83C113 83 112 65 124 63M119 8C110 -13 44 42 40 17C38 5 82 9 69 37C57 66 16 63 25 86M167 61L207 61L195 50M207 61L193 74",
-    ),
+    old: "Make it magical.",
+    head: "Who gets the credit?",
+    body: "A kid draws a fish. It swims across the page. Listen to what they yell down the hall.",
+    footer: "“Dad! Come see what I made!”",
+    art: fishDrawing(),
   },
 ];
 function musings(n) {
@@ -154,7 +141,7 @@ function musings(n) {
   <p>${t.body}</p>
   <div class="doodle">${t.art}</div>
   <p class="aside">${t.footer}</p>
-  <div class="turn-thought"><button class="prior" data-turn="prior" aria-label="Previous thought">←</button><span>${n + 1} / ${thoughts.length}</span><button class="another" data-turn="muse">Next thought →</button></div>
+  <div class="turn-thought"><button class="prior" data-turn="prior" aria-label="Previous thought">←</button><span>${n + 1} / ${thoughts.length}</span><button class="another" data-turn="muse">${n === thoughts.length - 1 ? "Read again ↺" : "Next thought →"}</button></div>
  </div>`;
 }
 const tabTitles = ["Musings", "Brimful", "bweep", "Squadly", "Ink Tank"];
