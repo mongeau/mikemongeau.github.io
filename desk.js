@@ -159,26 +159,152 @@ function ready() {
   if (!enabled || !audioEngine) return;
   try {
     audio ||= new audioEngine();
-    if (audio.state !== "running") audio.resume().catch(() => {});
+    if (audio.state !== "running") return audio.resume().catch(() => {});
   } catch {
     sound.hidden = true;
   }
 }
-// Short, non-musical impact sounds. A page, a spring and a pencil leave
-// different envelopes. Allocate a single buffer only after a user gesture.
-const materials = {
-  lift: 0.142,
-  return: 0.12,
-  press: 0.054,
-  leaf: 0.205,
-  metal: 0.212,
-  graphite: 0.13,
-  pad: 0.072,
-};
+// Press and release adapted from cuelume 0.2.2. Share the desk's audio context.
+/*
+MIT License
+
+Copyright (c) 2026 Daniel Belyi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+let clickBus, clickEpoch = 0, lastDown = -1;
+function renderClick(ctx, half, when) {
+  if (!clickBus) {
+    clickBus = ctx.createGain();
+    clickBus.gain.value = 4;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -8;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.08;
+    clickBus.connect(limiter).connect(ctx.destination);
+  }
+  const up = half === "release";
+  const master = ctx.createGain();
+  master.gain.value = 0.4 * 0.5 * Math.min(1, 0.92 + Math.random() * 0.16);
+  master.connect(clickBus);
+  function envelope(input, start, peak, decay) {
+    const level = ctx.createGain();
+    level.gain.setValueAtTime(0.0001, start);
+    level.gain.exponentialRampToValueAtTime(peak, start + 0.001);
+    level.gain.exponentialRampToValueAtTime(0.0001, start + 0.001 + decay);
+    input.connect(level).connect(master);
+  }
+  const decay = up ? 0.016 : 0.020;
+  const duration = 0.001 + decay + 0.05;
+  const source = ctx.createBufferSource();
+  source.buffer = ctx.createBuffer(1, Math.floor(duration * ctx.sampleRate), ctx.sampleRate);
+  const data = source.buffer.getChannelData(0);
+  for (let i = 0; i < data.length; ++i) data[i] = 2 * Math.random() - 1;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = up ? 4600 : 1700;
+  filter.Q.value = up ? 1.8 : 1.4;
+  source.connect(filter);
+  envelope(filter, when, up ? 0.12 : 0.13, decay);
+  source.start(when);
+  source.stop(when + duration);
+  if (up) {
+    const spring = ctx.createOscillator();
+    const start = when + 0.006;
+    spring.frequency.setValueAtTime(3200, start);
+    envelope(spring, start, 0.02, 0.05);
+    spring.start(start);
+    spring.stop(start + 0.101);
+  }
+}
+
+function tactile(half = "pair") {
+  const resumed = ready();
+  if (!enabled || !audio) return;
+  const epoch = clickEpoch;
+  const requested = performance.now();
+  const play = () => {
+    if (!enabled || epoch !== clickEpoch || audio.state !== "running" || performance.now() - requested > 350) return;
+    const now = audio.currentTime;
+    // Cold devices can deliver down and up on the same audio frame.
+    if (half !== "release") {
+      lastDown = now;
+      renderClick(audio, "press", now);
+    }
+    if (half !== "press") {
+      const up = half === "pair" ? now + 0.058 : Math.max(now, lastDown + 0.032);
+      renderClick(audio, "release", up);
+    }
+  };
+  if (audio.state === "running") play();
+  else resumed?.then(play).catch(() => {});
+}
+
+// Mouse travel sets the rhythm. A committed tap, keyboard or assistive
+// activation gets both halves together, so scrolling never triggers a click.
+let switchPointer = null, clickedControl = false;
+// The notebook captures a cover press on its parent. Push-to-talk and
+// clipboard actions already cue themselves. Muting must stay silent.
+const soundSwitch = "#sound, .quiet, [data-key=loud], .player[data-view=settings] .center";
+function switchTarget(e) {
+  const el = e.target.closest?.("button, a[href], [role=button], .thing.book");
+  if (!el || el.matches(soundSwitch)) return null;
+  if (el.matches(":disabled, [aria-disabled=true], .kin-copy, .pp, .play-record")) return null;
+  if (el.matches(".talk, .player[data-view=radio] .center")) return null;
+  return el;
+}
+document.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  switchPointer = null;
+  if (e.pointerType !== "mouse" || !switchTarget(e) || !enabled) return;
+  switchPointer = e.pointerId;
+  tactile("press");
+}, true);
+document.addEventListener("pointerup", (e) => {
+  if (e.pointerId !== switchPointer) return;
+  tactile("release");
+  // The next click consumes the pointer. A fresh press resets it even
+  // when dragging or releasing elsewhere prevented that click.
+}, true);
+document.addEventListener("pointercancel", () => { switchPointer = null; }, true);
+window.addEventListener("blur", () => { switchPointer = null; });
+document.addEventListener("click", (e) => {
+  const target = switchTarget(e);
+  clickedControl = Boolean(target || e.target.closest?.(soundSwitch));
+  const dragged = e.detail && skipClick && desk.contains(e.target);
+  if (target && !dragged && (switchPointer === null || !e.detail)) tactile();
+  switchPointer = null;
+}, true);
+window.addEventListener("click", () => { clickedControl = false; });
+
+// Paper, the disk mechanism and pencil strokes still have their own textures.
+const materials = { leaf: 0.205, metal: 0.212, graphite: 0.13 };
 function cue(kind = "press") {
+  if (!materials[kind]) {
+    if (!clickedControl) tactile();
+    return;
+  }
   ready();
   if (!audio || !enabled) return;
-  const len = materials[kind] || materials.press,
+  const len = materials[kind],
     rate = audio.sampleRate;
   const buf = audio.createBuffer(1, Math.floor(len * rate), rate);
   const data = buf.getChannelData(0);
@@ -212,20 +338,6 @@ function cue(kind = "press") {
       case "graphite":
         data[i] = 0.125 * thin * Math.sin(Math.PI * h) ** 2 * (0.67 + 0.33 * Math.sin(23 * h * h));
         break;
-      case "pad":
-        data[i] = 0.21 * thin * Math.exp(-t * 225) + hit * (0.15 * Math.sin(1480 * t) + 0.18 * thick);
-        break;
-      default:
-        data[i] =
-          hit *
-          (smooth * (kind === "lift" ? 0.54 : 0.31) +
-            0.118 *
-              Math.sin(
-                Math.PI *
-                  2 *
-                  t *
-                  (kind === "lift" ? 180 + 800 * t : kind === "return" ? 154 - 250 * t : 338),
-              ));
     }
   }
   const node = audio.createBufferSource();
@@ -233,18 +345,6 @@ function cue(kind = "press") {
   node.connect(audio.destination);
   node.start();
 }
-const pickupSound = (id) =>
-  cue(
-    {
-      news: "metal",
-      studio: "leaf",
-      bweep: "leaf",
-      squadly: "leaf",
-      ai: "leaf",
-      lead: "graphite",
-      xbox: "pad",
-    }[id] || "lift",
-  );
 if (!audioEngine) sound.hidden = true;
 function mark(value) {
   document.body.classList.toggle("marked", value);
@@ -324,8 +424,10 @@ const tapFlash = (el) => {
 };
 function setSound(value) {
   enabled = value;
+  clickEpoch++;
+  if (clickBus) clickBus.gain.value = enabled ? 4 : 0;
   for (const el of [sound, $(".quiet")]) el.setAttribute("aria-pressed", String(enabled));
-  if (enabled) cue();
+  if (enabled) tactile();
   device.sound?.(enabled);
 }
 for (const el of [sound, $(".quiet")]) el.onclick = () => setSound(!enabled);
@@ -368,7 +470,7 @@ function present(id, option) {
 function switchTo(id, option) {
   present(id, option);
   modal.querySelector(".close").focus({ preventScroll: true });
-  pickupSound(id);
+  cue();
 }
 function openItem(id, source, option) {
   if (leaving || modal.open) return;
@@ -386,7 +488,7 @@ function openItem(id, source, option) {
   modal.showModal();
   modal.querySelector(".read").scrollTop = 0;
   motion(option === "kin" && source.matches("[data-sketch]") ? source : item);
-  pickupSound(id);
+  cue();
 }
 function back(d, after) {
   if (!d.open || leaving) return;
@@ -552,7 +654,7 @@ desk.addEventListener("pointermove", (e) => {
     item.style.zIndex = 7;
     item.classList.add("drag");
     item.classList.remove("pressed");
-    cue();
+    if (e.pointerType !== "mouse") tactile("press");
     setMoved();
   }
   const bounds = room.getBoundingClientRect();
@@ -581,7 +683,7 @@ desk.addEventListener("pointerup", (e) => {
     }
   }
   cancel();
-  if (skipClick) cue("return");
+  if (skipClick && e.pointerType !== "mouse") tactile("release");
 });
 desk.addEventListener("pointercancel", cancel);
 desk.addEventListener("lostpointercapture", cancel);
