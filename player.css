@@ -674,3 +674,135 @@
     filter: brightness(1.25);
   }
 }
+
+/* The picture on the LCD spills out into the room. Keep the hardware usable. */
+#detail .stage:has(.at-sea) {
+  padding: 0;
+}
+#object .at-sea {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: max(100dvh, 502px);
+  background: #042328;
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 32px 0 24px 10%;
+  gap: 0;
+}
+#object .at-sea .player {
+  width: clamp(232px, min(32vw, 41svh), 393px);
+}
+#object .at-sea .liner-jump,
+.at-sea .sleeve-notes {
+  display: none;
+}
+#object .at-sea .water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  cursor: crosshair;
+  touch-action: pan-y;
+  translate: none;
+  overflow: hidden;
+}
+#object .at-sea .water:focus-visible {
+  outline: 3px solid #dbff83;
+  outline-offset: -6px;
+}
+.water canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+#object .at-sea .sea-motion {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 14px;
+  background: #061d20ea;
+  color: #fcfff1;
+  border: 1px solid #f9fff344;
+  font:
+    580 13px Inter,
+    sans-serif;
+  border-radius: 24px;
+  height: 44px;
+  min-width: 44px;
+  padding-inline: 16px;
+}
+#object .at-sea .sea-motion:hover {
+  color: var(--high);
+}
+.sea-guide {
+  position: absolute;
+  bottom: 9%;
+  left: 68%;
+  translate: -50% 0;
+  color: #f2f9dc;
+  text-shadow: 0 1px 4px #041716;
+  font: 600 clamp(20px, 2.5vw, 31px)/1 var(--pencil);
+  pointer-events: none;
+  white-space: nowrap;
+  rotate: -3deg;
+}
+.at-sea .picture .aquarium {
+  background: linear-gradient(165deg, #23797c, #053b49 57%, #051f2a);
+  box-shadow: inset 0 2px 8px #00171d80;
+}
+.at-sea .aquarium .minnow:last-of-type {
+  color: #e5ff80;
+  height: 48%;
+  width: 65%;
+  left: 27%;
+  top: 36%;
+  transform: none;
+}
+.at-sea .aquarium .minnow:only-of-type {
+  top: 24%;
+  left: 10%;
+  width: 80%;
+  height: 52%;
+}
+.at-sea .aquarium .minnow:not(:last-of-type) {
+  height: 22%;
+  width: 25%;
+}
+.at-sea .aquarium .minnow:nth-of-type(2):not(:last-of-type) {
+  top: 66%;
+  left: 4%;
+}
+.at-sea .aquarium .minnow:nth-of-type(3):not(:last-of-type) {
+  top: 10%;
+  left: 67%;
+}
+.at-sea .picture .aquarium:active {
+  translate: 0 1px;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 665px) {
+  #object .at-sea {
+    padding: max(35svh, 236px) 0 max(20px, env(safe-area-inset-bottom));
+    justify-content: center;
+    align-items: flex-end;
+    min-height: 100dvh;
+  }
+  #object .at-sea .player {
+    width: clamp(227px, min(67vw, 32svh), 352px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sea-motion {
+    display: none;
+  }
+}
+
+.at-sea.frozen .minnow {
+  animation-play-state: paused;
+}
+#detail .read:has(.at-sea) {
+  inset: 0;
+}

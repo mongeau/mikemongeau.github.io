@@ -26,7 +26,7 @@ function playerStart(option) {
   <div class="player" data-lift>
    <img src="assets/zune.webp" alt="" draggable="false">
    <div class="lcd">
-    <div class="battery"><b>ZUNE</b><span></span><i></i></div>
+    <div class="battery"><img src="assets/zune-wordmark.svg" alt="Zune" draggable="false" style="width:16%;height:auto"><span></span><i></i></div>
     <div class="display"></div>
    </div>
    ${hardware("previous", "Back", "back")}${hardware("pp", "Play After Hours", "play")}
@@ -229,7 +229,10 @@ function playerStart(option) {
     if (document.activeElement?.matches(".row")) item.focus({ preventScroll: true });
     announce(menu[index]);
   }
+  let ocean;
   function show(name) {
+    ocean?.destroy();
+    ocean = null;
     const fromLcd = lcd.contains(document.activeElement);
     stopRadio();
     screen = name;
@@ -266,7 +269,8 @@ function playerStart(option) {
     if (name === "pictures") {
       lcd.innerHTML = `<div class="picture"><h3>ink tank</h3>${tankArt()}${button("sketch", "Draw a fish ↗︎")}</div>`;
       const aquarium = current(".aquarium");
-      aquarium.addEventListener("click", () => swim(aquarium));
+      ocean = openSea(buttons, aquarium);
+      aquarium.addEventListener("click", () => ocean.release());
     }
     if (name === "radio") {
       radioAssets();
@@ -306,7 +310,7 @@ function playerStart(option) {
     if (key === "select") {
       if (screen === "menu") return show(menu[index]);
       if (screen === "music") return play();
-      if (screen === "pictures") return swim(current(".aquarium"));
+      if (screen === "pictures") return ocean.release();
       if (screen === "radio") {
         talk();
         listen();
@@ -328,7 +332,7 @@ function playerStart(option) {
     if (screen === "menu") return select(index + dir);
     if (screen === "settings") return action("tint");
     if (screen === "pictures") {
-      swim(current(".aquarium"));
+      ocean.steer(key);
       return;
     }
     show("menu");
@@ -502,6 +506,7 @@ function playerStart(option) {
       status();
     },
     destroy() {
+      ocean?.destroy();
       active = false;
       stopRadio();
       clearTimeout(meterTimer);

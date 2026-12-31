@@ -446,7 +446,7 @@ body:has(dialog[open]) #undo {
   gap: 3%;
   align-items: center;
   flex: 1;
-  margin-bottom: 4cqw;
+  margin-bottom: 6cqw;
 }
 .invite h3 {
   font: 700 5.8cqw/0.9 var(--pencil);
@@ -461,56 +461,74 @@ body:has(dialog[open]) #undo {
   letter-spacing: -0.024em;
   margin-top: 2cqw;
 }
-#object .replay {
-  padding: 1.5cqw 0;
-  color: var(--blueink);
-  display: block;
-  position: relative;
-  border-radius: 5px;
-  rotate: 2deg;
+.demo {
+  display: grid;
+  gap: 1.8cqw;
 }
-.replay > svg {
-  width: 100%;
+.feature {
+  display: grid;
+  gap: 0.72cqw;
 }
-.replay > span {
+.feature > span {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 700 4.45cqw/1 var(--pencil);
+  gap: 0.8cqw;
+  font-size: max(12px, 3cqw);
+  letter-spacing: -0.036em;
+  font-weight: 630;
 }
-.replay i {
+.feature b {
+  display: inline-block;
+  min-width: 8.6cqw;
+  color: #12361d;
+  background: #d1fc62;
+  padding: 0.52cqw 1.15cqw;
+  text-align: center;
+  font: 600 max(11px, 2.58cqw)/1.04 var(--type);
+  border-radius: 1cqw;
+}
+.demo:not(.approved) .chat-state {
+  color: #443732;
+  background: #ddd9ce;
+}
+#object .demo .replay {
+  width: 100%;
+  min-height: 44px;
+  background: #192f26;
+  color: #f9faed;
+  border-radius: 1.6cqw;
   font:
-    650 max(11px, 2.28cqw) Inter,
+    620 max(12px, 3cqw) Inter,
     sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
-.invitation {
-  opacity: 0;
+#object .demo .replay:hover {
+  color: var(--high);
 }
-.sending .invitation {
-  animation: send-it 0.88s ease both;
+.badge-back .honor {
+  position: absolute;
+  bottom: 1.6cqw;
+  left: 5.5cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.3cqw;
+  min-height: 34px;
+  font:
+    570 max(11px, 2.84cqw)/1 Inter,
+    sans-serif;
+  letter-spacing: -0.024em;
 }
-.sending.first .invitation {
-  animation-delay: 0.66s;
+.honor strong {
+  font:
+    normal max(18px, 4.7cqw)/1 "Times New Roman",
+    serif;
+  letter-spacing: -0.085em;
+  color: #b21d22;
 }
-@keyframes send-it {
-  0% {
-    transform: translate(21px, 34px) rotate(8deg);
-    opacity: 0;
-  }
-  17% {
-    opacity: 1;
-  }
-  50% {
-    transform: translate(115px, 10px) rotate(-5deg);
-  }
-  86% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(221px, 30px) rotate(0);
-    opacity: 0;
-  }
+.honor:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 #object .turn-pass {
   position: absolute;
@@ -677,9 +695,6 @@ body:has(dialog[open]) #undo {
   .stamp img {
     height: 6cqw;
   }
-  .replay > span {
-    font-size: 5.25cqw;
-  }
   #object .turn-pass {
     height: 41px;
     padding: 0 5cqw;
@@ -712,9 +727,6 @@ body:has(dialog[open]) #undo {
   .stamp {
     letter-spacing: -0.005em;
   }
-  .replay > span {
-    font-size: 5.6cqw;
-  }
   #object .turn-pass {
     right: 7%;
   }
@@ -733,15 +745,13 @@ body:has(dialog[open]) #undo {
 #detail[data-id="mike"] .stage {
   padding-top: max(64px, var(--head));
 }
-#object .replay i {
-  position: static;
-  width: auto;
-  font-size: max(18px, 4cqw);
-  text-decoration: none;
-}
 @container (width < 467px) {
-  #object .replay {
-    margin-top: 3.8cqw;
+  .demo {
+    margin-top: 2cqw;
+    gap: 2.4cqw;
+  }
+  .feature {
+    gap: 1.3cqw;
   }
   .scope {
     font-size: 5.8cqw;
@@ -855,9 +865,13 @@ body:has(dialog[open]) #undo {
   scale: 1.12;
 }
 #object .photo-up .turn-pass {
-  background: #f7f6ed;
-  border-radius: 0 0 2cqw 0;
   padding-left: 0.5em;
+}
+@container (width >= 467px) {
+  #object .photo-up .turn-pass {
+    bottom: 1.5cqw;
+    height: calc((100% - 3cqw) * 0.18);
+  }
 }
 @container (width < 467px) {
   #object .turn-pass {
@@ -1992,5 +2006,16 @@ body.sketching :is(nav, #restore, #undo) {
   #desk .pass {
     font-size: 4cqw;
     gap: 3%;
+  }
+}
+
+/* Leave room for the folded corner and its button on the photo side. */
+.badge-front .pass {
+  font-size: clamp(11px, 3.35cqw, 19px);
+  letter-spacing: -0.025em;
+}
+@container (width < 467px) {
+  .badge-front .pass {
+    font-size: max(11px, 4.3cqw);
   }
 }

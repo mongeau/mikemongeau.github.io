@@ -1,29 +1,24 @@
 // Each piece opens at reading size and stays on the desk's native dialog stack.
-const handset = (x, art) =>
-  `<g transform="translate(${x} 4)"><path d="M6 0H42Q48 0 48 6V73Q48 79 42 79H6Q0 79 0 73V6Q0 0 6 0ZM6 8H42V66H6ZM20 73H27"/>${art}</g>`;
-const letter = '<path fill="#d1f865" d="M0 0H31V21H0Z"/><path d="M1 1L15 12L30 1"/>';
-const linking = svg(
-  handset(8, '<path d="M16 26V30M32 26V30M13 40Q24 53 35 40"/>') +
-    '<path d="M71 47Q129 14 195 46M182 32L196 46L177 49" stroke-dasharray="4 5"/>' +
-    handset(211, '<g transform="translate(8 26)">' + letter + "</g>") +
-    `<g class="invitation">${letter}</g>`,
-  "0 0 267 87",
-);
-
 renderers.mike = () => {
   const sample = $("#desk .idcard").cloneNode(true);
-  sample.querySelector(".pass").innerHTML = "<i></i><span>Product builder</span>";
+  sample.querySelector(".pass").innerHTML = "<span>Products / Design / Research</span><i></i>";
   stage.innerHTML = `<div class="credentials">
  <div class="sleeve" data-lift>
    <div class="clasp" aria-hidden="true"><span></span><img src="assets/badge.webp" alt=""></div>
    <div class="reversible">
     <div class="badge-back">
-      <div class="stamp"><div><img src="assets/kid.svg" alt="">k-ID</div><span>Head of Product <span class="extended">&nbsp; / &nbsp; 2025 to now</span></span></div>
-      <p class="scope">I lead a team of seven across product, design and research.</p>
+      <div class="stamp"><div><img src="assets/kid.svg" alt="k-ID"></div><span>Head of Product <span class="extended">&nbsp; / &nbsp; 2025 to now</span></span></div>
+      <p class="scope">My team of seven helps apps and games adapt to each user’s age.</p>
       <div class="invite">
-       <div><h3>Who’s already<br>in the app?</h3><p>The teen. I designed the invite teens use to link a parent’s account on Character.AI.</p></div>
-       <button class="replay" aria-label="Teen ↻ Parent. Replay the invitation from the teen.">${linking}<span><span>Teen</span><i>↻</i><span>Parent</span></span></button>
+        <div><h3>Can I still play?</h3><p>While a parent decides about voice chat, their kid can join the game.</p></div>
+        <div class="demo">
+          <div class="feature" aria-live="polite" aria-atomic="true">
+            <span>Game <b>On</b></span><span>Voice chat <b class="chat-state">Off</b></span>
+          </div>
+          <button class="replay" type="button">Parent approves</button>
+        </div>
       </div>
+      <a class="honor" href="https://time.com/collections/best-inventions-2025/7318479/k-id/"><strong>TIME</strong> Best Inventions 2025 ↗︎</a>
     </div>
     <div class="badge-front" aria-hidden="true">${sample.outerHTML}<span class="home-base">Normandy Park, WA</span></div>
    </div>
@@ -31,7 +26,7 @@ renderers.mike = () => {
  </div>
  <div class="stub"><div class="receipt">
   <a href="https://k-id.com/" class="volume">
-   <strong>679M+</strong><span>age-adapted experiences<br>powered by k-ID&nbsp;↗︎</span>
+   <strong>685M+</strong><span>age-adapted experiences<br>powered by k-ID&nbsp;↗︎</span>
   </a>
   <div class="credits">
    <a class="investor" href="https://a16z.com/announcement/investing-in-k-id/" aria-label="Backed by Andreessen Horowitz, a16z">
@@ -49,9 +44,9 @@ renderers.mike = () => {
   </div>
  </div>
   <div class="lab-note" hidden>
-   <h3>Inside my product lab</h3>
-   <p>I started the lab to take k-ID beyond games. I built the prototype for our first AI partner, Character.AI.</p>
-   <div><a href="https://k-id.com/news-posts/character-ai-parental-insights-faq">See the flow ↗︎</a><a href="https://gamesbeat.com/how-k-id-is-bringing-compliance-into-the-ai-development-stack-gamesbeat-summit-recap/">My GamesBeat demo ↗︎</a></div>
+   <h3>How does one developer do that?</h3>
+   <p>We built Kai to keep up with the rules in 200+ markets. One SDK adapts features by age and country. Enterprise teams can set permissions across all their apps.</p>
+   <div><a href="https://k-id.com/kai">Explore Kai ↗︎</a><a href="https://gamesbeat.com/how-k-id-is-bringing-compliance-into-the-ai-development-stack-gamesbeat-summit-recap/">My GamesBeat demo ↗︎</a></div>
   </div>
  </div>
  <div class="carry-links"><a href="files/Resume.pdf">Résumé ↗︎</a><a href="https://linkedin.com/in/mikemongeau">LinkedIn ↗︎</a><a href="mailto:mike@mikemongeau.com">Email Mike ↗︎</a></div>
@@ -68,18 +63,22 @@ renderers.mike = () => {
     current(".badge-front").setAttribute("aria-hidden", String(!front));
     turn.textContent = front ? "Flip back" : "Flip";
     cue("return");
-    if (!front) restart(replay, "sending");
+    if (!front) setVoice(false);
   }
   turn.onclick = flip;
   current(".reversible").onclick = (e) => {
-    if (!e.target.closest("button")) flip();
+    if (!e.target.closest("button, a")) flip();
   };
+  function setVoice(value) {
+    current(".demo").classList.toggle("approved", value);
+    current(".chat-state").textContent = value ? "On" : "Off";
+    replay.textContent = value ? "Reset example" : "Parent approves";
+  }
   replay.onclick = () => {
-    restart(replay, "sending");
+    setVoice(!current(".demo").classList.contains("approved"));
+    tapFlash(current(".chat-state"));
     cue("press");
   };
-  replay.classList.add("sending", "first");
-  replay.addEventListener("animationend", () => replay.classList.remove("first"));
   return {
     key(e) {
       if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
@@ -231,16 +230,16 @@ renderers.xbox = (option) => {
   ];
   let selected = 0;
   const keys = [
-    ["a", "A, the app", 78.8, 44.9],
-    ["b", "B, go back", 87.1, 32],
-    ["x", "X, account setup", 70.4, 31.8],
-    ["y", "Y, the team", 78.8, 19.1],
-    ["guide", "Xbox, first story", 50.1, 18.8],
-    ["stick", "Left stick, previous story", 21.2, 32.1],
-    ["stick2", "Right stick, next story", 64.4, 54.4],
-    ["cross", "D-pad, previous or next story", 35.5, 54.9],
-    ["left", "View, previous story", 41.4, 34.7],
-    ["right", "Menu, next story", 58.65, 34.7],
+    ["a", "A, the app", 75.55, 37.25],
+    ["b", "B, go back", 82.24, 28],
+    ["x", "X, account setup", 68.83, 27.48],
+    ["y", "Y, the team", 75.55, 18.1],
+    ["guide", "Xbox, first story", 50, 12.99],
+    ["stick", "Left stick, previous story", 24.55, 27.18],
+    ["stick2", "Right stick, next story", 63.05, 48.7],
+    ["cross", "D-pad, previous or next story", 36.95, 50.97],
+    ["left", "View, previous story", 42.72, 27.12],
+    ["right", "Menu, next story", 57.23, 27.14],
   ];
   stage.innerHTML = `<div class="console">
    <div class="projection">

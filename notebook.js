@@ -13,6 +13,7 @@ window.hasFish = () => ink.fish.length || ink.paths.length;
 document.addEventListener("desk-reset", () => {
   ink.paths = [];
   ink.fish = [];
+  ink.latest = "";
 });
 function tankArt() {
   const planes = [{ d: defaultFish, box: "0 0 201 97" }, ...ink.fish];
@@ -25,6 +26,9 @@ function tankArt() {
         width: Math.max(4, Math.max(b.height, b.width) / 57),
       });
   }
+  // Keep the latest sketch in the foreground, even after working on both surfaces.
+  if (ink.latest === "book" && drawing.children.length && ink.fish.length)
+    planes.splice(1, 0, planes.pop());
   const fish = planes
     .slice(-4)
     .map(
@@ -32,7 +36,7 @@ function tankArt() {
         `<div class="minnow" style="--y:${[20, 54, 36, 66][i]}%;--x:${[12, 49, 55, 8][i]}%;--size:${i === a.length - 1 ? 43 : 31}%;--pause:${i * 0.24}s;--fish:${["#e9f6d1", "#fdc46e", "#ffacc5", "#a4edf1"][i]}">${handArtForFish(f)}</div>`,
     )
     .join("");
-  return `<button aria-label="Swim again. ${planes.length} drawing${planes.length === 1 ? "" : "s"} in the tank." class="aquarium splash">${fish}<span class="bubbles"></span></button>`;
+  return `<button aria-label="Release another ripple. ${Math.min(4, planes.length)} drawing${planes.length === 1 ? "" : "s"} in the tank." class="aquarium splash">${fish}<span class="bubbles"></span></button>`;
 }
 function handArtForFish(f) {
   return svg(sketchPath(f.d, f.width || 4), f.box);
@@ -59,25 +63,86 @@ const thoughts = [
     old: "Works on five devices.",
     head: "Play anywhere.",
     body: "I’m on a plane. I’ve got my handheld. No Wi-Fi. Can I pick up where I left off?",
-    footer: "That’s where I’d start the product review.",
+    footer: "There’s your acceptance test.",
     art: aircraft,
   },
   {
-    old: "How fast can we ship it?",
+    old: "I love this idea.",
     head: "What would kill it?",
-    body: "If nothing could change my mind about my favorite idea, what exactly am I hoping to learn?",
-    footer: "Ask before writing the spec.",
+    body: "When I catch myself explaining why the customer misunderstood my idea, I know I’m cooked.",
+    footer: "Somebody else gets the next interview.",
     art: handArt(
-      "M29 87Q115 60 61 38T66 70Q142 96 178 24L159 22M178 23L179 41M40 21L27 47M19 28L48 42M184 71L197 89 214 55",
+      "M24 40C4 15 41 -2 54 24C69 -2 108 16 83 42L54 71ZM16 80L99 6M110 27L179 23M115 48L167 45M118 65L148 66M175 60L188 75L212 36",
     ),
   },
   {
-    old: "It’s in the backlog.",
+    old: "Everybody nodded.",
     head: "Who believes in it?",
-    body: "I can rearrange a backlog all afternoon. Can anyone on the team tell you why this should come next?",
-    footer: "And what did we say no to?",
+    body: "A kid needs permission for voice chat. Who’s arguing to keep the game on?",
+    footer: "If it has to be me, I’ve got work to do.",
     art: handArt(
-      "M35 21L118 14 121 34 36 39ZM34 50L180 43 182 59 37 68ZM36 77L116 72 117 90 34 95ZM199 81C222 62 209 14 152 25L165 11M151 24L169 35",
+      "M28 16L146 14L143 58L94 59L74 80L76 59L27 61ZM45 31L123 29M48 42L90 42M172 26C161 7 198 7 194 29C191 43 175 41 172 26M161 75C164 29 203 34 204 75M48 12L40 1M15 26L4 21",
+    ),
+  },
+  {
+    old: "Screen time’s up.",
+    head: "It’s overtime.",
+    body: "Try telling a kid to quit with thirty seconds left in a tied game.",
+    footer: "I’d give parents a “finish this match” button.",
+    art: handArt(
+      "M44 16L176 13L180 78L42 81ZM55 25L168 23L169 69L55 72ZM72 34L85 33L85 45L74 46L72 58L87 57M132 33L146 31L146 43L132 45L131 57L149 57M109 39L111 39M109 51L111 51M22 40L7 36M27 62L16 70M190 37L210 28M190 55L206 61",
+    ),
+  },
+  {
+    old: "AI suggestion accepted.",
+    head: "How much survived?",
+    body: "If a support agent hits Accept and rewrites the whole answer, do we count that as a win?",
+    footer: "Show me the edit.",
+    art: handArt(
+      "M14 17L87 13L89 84L16 87ZM27 33L74 30M28 48L68 45M30 61L51 61M96 47L121 47M112 37L124 48L114 55M132 15L204 12L205 82L135 86ZM141 31L192 28M142 47L191 46M143 64L181 61M140 24L185 36M142 38L193 52M141 57L178 68",
+    ),
+  },
+  {
+    old: "Push-to-talk for Watch.",
+    head: "Do we need pickles?",
+    body: "That’s the whole demo for bweep. I’m in the aisle. Your phone’s in the other room.",
+    footer: "I need a yes or no before I get to checkout.",
+    art: pickles,
+  },
+  {
+    old: "Add a setting.",
+    head: "Who gets the switch?",
+    body: "A parent turns something off. What does the kid see when they try to use it?",
+    footer: "I’d sketch that screen first.",
+    art: handArt(
+      "M21 24L69 22C98 22 97 60 70 61L21 63C-2 61 -1 26 21 24M22 32C38 31 38 53 22 54C9 53 10 34 22 32M99 44L138 43M128 32L140 43L127 53M151 8L203 6L206 89L152 91ZM158 18L196 16L198 74L159 77ZM175 82L181 82M170 35C170 23 191 27 183 39L176 46L176 52M176 59L177 60",
+    ),
+  },
+  {
+    old: "Write the PRD.",
+    head: "Show me Tuesday.",
+    body: "I want to see the spreadsheet, the sticky note and the thing you copy and paste 40 times.",
+    footer: "Then I’ll open a doc.",
+    art: handArt(
+      "M20 8L142 9L140 82L19 86ZM21 27L141 26M20 45L140 42M24 65L141 63M49 11L51 85M87 11L88 82M135 39L202 29L211 76L191 91L144 96ZM192 90L189 74L210 75M151 53L189 46M156 65L181 61",
+    ),
+  },
+  {
+    old: "It only takes a day.",
+    head: "Which day?",
+    body: "Point to the work we’re moving. Now call the person who’s waiting for it.",
+    footer: "Still want to squeeze this in?",
+    art: handArt(
+      "M39 14L179 10L181 84L38 88ZM38 30L182 28M62 5L62 21M154 2L155 18M66 29L67 85M94 31L95 83M123 30L124 85M152 31L153 83M40 49L181 47M42 68L180 64M99 51L118 65M117 51L98 65M91 42C80 81 144 77 126 44C119 32 101 32 91 42",
+    ),
+  },
+  {
+    old: "I sweat the details.",
+    head: "Move the Zune.",
+    body: "I could write a paragraph about craft. Or you could drag the Zune an inch.",
+    footer: "Watch the cord.",
+    art: handArt(
+      "M102 6L155 8L154 90L102 89ZM109 16L149 17L147 55L108 54ZM124 63C144 59 144 83 127 83C113 83 112 65 124 63M119 8C110 -13 44 42 40 17C38 5 82 9 69 37C57 66 16 63 25 86M167 61L207 61L195 50M207 61L193 74",
     ),
   },
 ];
@@ -89,7 +154,7 @@ function musings(n) {
   <p>${t.body}</p>
   <div class="doodle">${t.art}</div>
   <p class="aside">${t.footer}</p>
-  <button class="another" data-turn="muse">Next thought &nbsp; ${n + 1} / 3 &nbsp;↗︎</button>
+  <div class="turn-thought"><button class="prior" data-turn="prior" aria-label="Previous thought">←</button><span>${n + 1} / ${thoughts.length}</span><button class="another" data-turn="muse">Next thought →</button></div>
  </div>`;
 }
 const tabTitles = ["Musings", "Brimful", "bweep", "Squadly", "Ink Tank"];
@@ -198,11 +263,13 @@ function sketchSetup() {
   btn.onclick = () => {
     if (ink.paths.length) {
       const b = area.getBBox();
+      ink.latest = "book";
       ink.fish.push({
         d: ink.paths.join(" "),
         box: `${b.x - 6} ${b.y - 6} ${b.width + 12} ${b.height + 12}`,
         width: Math.max(3.8, b.width / 47),
       });
+      ink.fish = ink.fish.slice(-3);
       ink.paths = [];
       setMoved();
     }
@@ -267,16 +334,18 @@ function notebook(initial) {
       turn(tab.dataset.tab, e.detail === 0);
       return;
     }
-    if (op === "muse") nextThought(true);
+    if (op === "muse" || op === "prior") nextThought(true, op === "prior" ? -1 : 1);
     if (op === "tank") turn("tank", e.detail === 0);
     if (op === "radio") switchTo("support", "radio");
   }
-  function nextThought(focus) {
-    thought = (thought + 1) % thoughts.length;
+  function nextThought(focus, step = 1) {
+    thought = (thought + step + thoughts.length) % thoughts.length;
     const m = scope.matches ? right : left;
     m.innerHTML = musings(thought);
     restart(m, "page-turn");
-    if (focus) m.querySelector(".another").focus({ preventScroll: true });
+    current("#notebook-status").textContent =
+      "Thought " + (thought + 1) + " of " + thoughts.length + ". " + thoughts[thought].head;
+    if (focus) m.querySelector(step < 0 ? ".prior" : ".another").focus({ preventScroll: true });
     cue("leaf");
   }
   const shift = (n) =>
@@ -300,7 +369,8 @@ function notebook(initial) {
   return {
     key(e) {
       if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return false;
-      shift(e.key === "ArrowRight" ? 1 : -1);
+      if (e.target.closest(".turn-thought")) nextThought(true, e.key === "ArrowRight" ? 1 : -1);
+      else shift(e.key === "ArrowRight" ? 1 : -1);
       return true;
     },
     destroy() {

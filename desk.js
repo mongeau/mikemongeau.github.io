@@ -1,22 +1,144 @@
 const $ = (s) => document.querySelector(s);
 const desk = $("#desk"),
   room = $("#room");
-function wire() {
-  const d = desk.getBoundingClientRect(),
-    b = $(".zune i").getBoundingClientRect(),
-    k = d.width / 1500;
-  const x = (b.left + b.width * 0.17 - d.left) / k,
-    y = (b.top - b.height * 0.24 - d.top) / k;
-  $("#cord").setAttribute(
-    "d",
-    `M${x} ${y + 6}c-9 -40 -63 -19 -110 -43s-68 -85 14 -97 184 17 186 -56 -133 -90 -211 -44 -60 144 74 127 172 -135 58 -227 -227 -50 -370 -240`,
-  );
-  $(".wire svg").style.transformOrigin = "0 0";
-  $(".wire svg").style.transform = "scale(" + k + ")";
+// Track two points on the actual jack, including CSS lift, rotation, and translation.
+// Only the plug end moves freely. The slack loop opens as the player travels.
+const deckPlayer = $(".thing.zune"),
+  plug = deckPlayer.querySelector("i");
+const lead = $(".wire svg"),
+  cord = $("#cord");
+const tip = document.createElement("span"),
+  collar = document.createElement("span");
+for (const [point, top] of [
+  [tip, "-29%"],
+  [collar, "0%"],
+]) {
+  point.style.cssText = "position:absolute;left:50%;width:0;height:0;top:" + top;
+  plug.append(point);
 }
+let lastCord = "",
+  wireFrame = 0;
+function drawCord() {
+  const bounds = lead.parentElement.getBoundingClientRect();
+  if (!bounds.width) return;
+  const k = bounds.width / 1500;
+  const a = tip.getBoundingClientRect(),
+    b = collar.getBoundingClientRect();
+  const x = (a.left - bounds.left) / k,
+    y = (a.top - bounds.top) / k;
+  const nx = a.left - b.left,
+    ny = a.top - b.top,
+    length = Math.hypot(nx, ny);
+  const key = [x, y, k, nx, ny].join(",");
+  if (key === lastCord || length < 0.1) return;
+  const style = getComputedStyle(deckPlayer),
+    angle = (parseFloat(style.getPropertyValue("--r")) * Math.PI) / 180;
+  const w = parseFloat(style.width) / k,
+    h = parseFloat(style.height) / k;
+  const originX =
+    15 * parseFloat(style.getPropertyValue("--x")) -
+    0.205 * w * Math.cos(angle) +
+    0.645 * h * Math.sin(angle);
+  const originY =
+    ((bounds.height / k) * parseFloat(style.getPropertyValue("--y"))) / 100 -
+    0.205 * w * Math.sin(angle) -
+    0.645 * h * Math.cos(angle);
+  if (!Number.isFinite(originX + originY)) return;
+  lastCord = key;
+  const dx = x - originX,
+    dy = y - originY;
+  // Interpolate the slack shape into seven spans of one taut cubic. Matching
+  // tangents at every joint keeps the cord round when dragged across the mat.
+  const pull = Math.min(1, Math.hypot(dx, dy) / 660);
+  const blend = pull * pull * (3 - 2 * pull);
+  const bend = (u, v, f) => [originX + dx * f + u, originY + dy * f + v];
+  const tipArm = [x + (nx / length) * 47, y + (ny / length) * 47];
+  const pin = [-180, -880];
+  const slack = [
+    [bend(-66, -22, 0.9), bend(-111, -46, 0.81)],
+    [bend(-178, -131, 0.68), bend(-96, -141, 0.63)],
+    [bend(87, -124, 0.51), bend(89, -197, 0.44)],
+    [bend(-44, -287, 0.32), bend(-122, -241, 0.28)],
+    [bend(-182, -97, 0.19), bend(-48, -114, 0.14)],
+    [
+      [originX + 124, originY - 250],
+      [originX + 10, originY - 342],
+    ],
+    [[originX - 217, originY - 392], pin],
+  ];
+  const P = [x, y],
+    Q = [x + (nx / length) * 345, y + (ny / length) * 345],
+    R = [-80, Math.max(-180, y * 0.25)];
+  const shape = [
+    "M",
+    x,
+    y,
+    "C",
+    ...tipArm.map((value, j) => value + blend * ((Q[j] - P[j]) / 7 + P[j] - value)),
+  ];
+  slack.forEach(([endArm, end], i) => {
+    const t = (i + 1) / 7,
+      u = 1 - t;
+    const point = P.map(
+      (p, j) => p * u * u * u + 3 * Q[j] * t * u * u + 3 * R[j] * t * t * u + pin[j] * t * t * t,
+    );
+    const handle = P.map(
+      (p, j) => point[j] - ((Q[j] - p) * u * u + 2 * (R[j] - Q[j]) * t * u + (pin[j] - R[j]) * t * t) / 7,
+    );
+    if (i) shape.push("S");
+    shape.push(
+      ...endArm.map((v, j) => v + (handle[j] - v) * blend),
+      ...end.map((v, j) => v + (point[j] - v) * blend),
+    );
+  });
+  cord.setAttribute("d", shape.join(" "));
+  lead.style.transformOrigin = "0 0";
+  lead.style.transform = "scale(" + k + ")";
+  lead.style.strokeLinecap = "round";
+}
+
+// A single clock owns the plug and lead. Native transform transitions can
+// otherwise advance the device independently of the SVG on the compositor.
+deckPlayer.style.transitionProperty = "filter";
+deckPlayer.style.translate = "none";
+const stillCord = matchMedia("(prefers-reduced-motion: reduce)");
+let pose = [0, 0, 1],
+  goalPose = pose,
+  fromPose = pose,
+  startedAt = 0;
+function wire() {
+  if (!deckPlayer.isConnected || !deckPlayer.offsetHeight) return;
+  const style = getComputedStyle(deckPlayer);
+  const dragging = deckPlayer.classList.contains("drag");
+  const down = deckPlayer.classList.contains("pressed");
+  const scale = Number(style.getPropertyValue("--lift")) || 1;
+  const x = parseFloat(deckPlayer.style.getPropertyValue("--dx")) || 0;
+  const y = parseFloat(deckPlayer.style.getPropertyValue("--dy")) || 0;
+  const lift = dragging ? -0.45 * parseFloat(style.fontSize) : down ? 3.36 : scale > 1 ? -5.92 : 0;
+  const target = [x, y + lift, scale];
+  const now = performance.now();
+  if (target.some((value, i) => value !== goalPose[i])) {
+    fromPose = pose;
+    startedAt = now;
+    goalPose = target;
+  }
+  const t = dragging || stillCord.matches ? 1 : Math.min(1, (now - startedAt) / (down ? 72 : 232));
+  pose = target.map((value, i) => value + (fromPose[i] - value) * (1 - t) ** 3);
+  deckPlayer.style.transform = `translate(-50%, -50%) translate(${pose[0]}px, ${pose[1]}px) rotate(calc(var(--r) * 1deg)) scale(${pose[2]})`;
+  drawCord();
+  if (t < 1 && !wireFrame)
+    wireFrame = requestAnimationFrame(() => {
+      wireFrame = 0;
+      wire();
+    });
+}
+for (const event of ["focus", "blur"]) deckPlayer.addEventListener(event, wire);
+stillCord.addEventListener("change", wire);
+new MutationObserver(wire).observe(deckPlayer, { attributes: true, attributeFilter: ["class"] });
+
 const observer = new ResizeObserver(wire);
 observer.observe(desk);
-observer.observe($(".zune"));
+observer.observe(deckPlayer);
 window.addEventListener("load", wire);
 wire();
 const all = (s) => [...document.querySelectorAll(s)];
@@ -165,9 +287,7 @@ window.addEventListener("resize", () => {
     reset(false);
   }
 });
-desk.addEventListener("transitionend", (e) => {
-  if (e.target.matches(".zune")) wire();
-});
+
 restore.onclick = () => {
   reset();
   cue("return");
@@ -750,6 +870,7 @@ $("#clear-ink").onclick = () => {
 };
 $("#done-ink").onclick = endDoodle;
 $("#send-ink").onclick = () => {
+  ink.latest = "desk";
   endDoodle();
   openItem("support", $("#desk .pen"), "tank");
 };

@@ -618,3 +618,37 @@
   z-index: -1;
   color: #df785a;
 }
+
+/* Keep the turn controls steady as each handwritten entry changes. */
+.leaf > .memo {
+  gap: 3.75cqw;
+  min-height: max(126cqw, 371px);
+}
+.turn-thought {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 3.2cqw;
+  color: #192725;
+  font:
+    600 clamp(12px, 3.2cqw, 16px) Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#object .turn-thought .another {
+  margin: 0 0 0 auto;
+}
+#object .turn-thought .prior {
+  width: 44px;
+  min-height: 44px;
+  font-size: 21px;
+  margin-left: -9px;
+}
+#object .turn-thought button:hover {
+  color: var(--blueink);
+}
+#object .turn-thought button:focus-visible {
+  outline-color: var(--blueink);
+  box-shadow: none;
+}
