@@ -25,7 +25,7 @@
   position: absolute;
   left: 10.7%;
   width: 78.6%;
-  top: 5.2%;
+  top: 6.2%;
   height: 56.6%;
   background: linear-gradient(126deg, #363437 0, #171619 35%, #09090b 77%);
   padding: 4.1% 4.2% 3.2%;
@@ -97,7 +97,8 @@
     sans-serif;
   letter-spacing: -0.063em;
   text-align: left;
-  flex: 0 0 max(44px, 16.4cqw);
+  flex: 0 0 20%;
+  min-height: 0;
   padding-left: 1px;
   white-space: nowrap;
   touch-action: pan-x pinch-zoom;
@@ -127,23 +128,23 @@
   position: absolute;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  width: max(44px, 17.6%);
+  width: max(44px, 13.5%);
   aspect-ratio: 1;
-  top: 74.9%;
+  top: 78%;
   touch-action: manipulation;
 }
 .hw.previous {
-  left: 15.25%;
+  left: 14%;
 }
 .hw.pp {
-  left: 84.75%;
+  left: 86%;
 }
 .pad {
   position: absolute;
-  top: 74.9%;
+  top: 78%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 47.4%;
+  width: 39%;
   aspect-ratio: 1;
   touch-action: none;
 }
@@ -154,7 +155,11 @@
   touch-action: none;
 }
 .pad .center {
-  width: 46%;
+  width: 47%;
+  clip-path: circle(50%);
+}
+#detail .pad .center:focus-visible {
+  outline-offset: -4px;
 }
 .pad .up {
   top: 13.2%;
@@ -187,19 +192,54 @@
   background: #fff1;
   scale: 0.965;
 }
-#object .hw:after {
-  content: "";
-  width: 3cqw;
-  height: 3cqw;
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  border: 1px solid transparent;
-  border-radius: 50%;
+/* One continuous rocker. Reflect light along its rim, never paint a dot. */
+#object .pad .hw:not(.center):is(:hover, :active, .held-down) {
+  background: none;
+  box-shadow: none;
+  scale: 1;
+  translate: none;
 }
-.pad button:not(.center):active:after {
-  background: var(--tint);
-  box-shadow: 0 0 3cqw var(--tint);
+.pad .up {
+  --angle: 0deg;
+}
+.pad .right {
+  --angle: 90deg;
+}
+.pad .down {
+  --angle: 180deg;
+}
+.pad .left {
+  --angle: 270deg;
+}
+.pad .hw:not(.center)::before,
+.pad .hw:not(.center)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(14.35cqw);
+}
+.pad .hw:not(.center)::before {
+  /* Give all four sectors continuous hit areas, including the diagonals. */
+  width: 40.2cqw;
+  clip-path: polygon(-3% 0, 103% 0, 50% 50%);
+}
+.pad .hw:not(.center)::after {
+  background: radial-gradient(closest-side, transparent 50%, #fff1 62%, #fff4 92%, transparent);
+  mask-image: conic-gradient(#000, transparent 42deg 318deg, #000);
+  pointer-events: none;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .pad .hw:not(.center):hover::after {
+    opacity: 0.68;
+  }
+}
+.pad .hw:not(.center):is(:active, .held-down)::after {
+  opacity: 1;
 }
 .playing .pp {
   box-shadow:
@@ -437,6 +477,19 @@
     inset 0 0 0 6px #eee9de,
     0 8px 16px #0008;
   animation: spin 7s linear infinite paused;
+}
+#object .disc:active {
+  translate: 0 -50%;
+  filter: brightness(0.86);
+}
+#object .disc:focus-visible {
+  outline: 3px solid var(--high);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .disc:hover {
+    filter: brightness(1.16);
+  }
 }
 .disc span {
   position: absolute;

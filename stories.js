@@ -11,18 +11,18 @@ const stories = {
   support: {
     index: "Support to PM",
     when: "2006 to 2017",
-    subtitle: "Windows",
-    note: "58% fewer incidents",
+    subtitle: "Zune",
+    note: "I won this one.",
     title: "How I got into product",
-    body: "I started on the phones at Microsoft. As a SharePoint escalation engineer, I debugged customers’ code. By Zune, KIN and Windows Phone, I’d moved into support operations.\nWhat if we could fix a problem before the next person called? On KIN, I pushed for fixes to the issues people reported most. We fixed half in the first update. On Windows, I brought 30+ people from support and engineering together to review releases. We helped cut the support incident rate by 58%.",
+    body: "I went from answering calls to debugging customers’ code as a SharePoint escalation engineer. I won Hack SharePoint for finding an XSS vulnerability. My prize was a Zune.\nI went on to work in support operations on Zune, KIN and Windows Phone. On KIN, I pushed through fixes for half the top reported issues in the first update. On Windows, I brought 30+ people from engineering and support together to review releases. We helped cut the support incident rate by 58%.",
   },
   ai: {
     index: "Windows & M365",
     when: "2017 to 2022",
     subtitle: "Microsoft 365",
     note: "+15% adoption",
-    title: "Did the customer use it?",
-    body: "On Windows, I brought the people building the product face to face with customers. 81% of participants changed their backlogs. At Microsoft 365 I built and led an applied AI team. We put recommendations in the hands of support staff and tested whether customers used more of the product. Adoption rose 15% against the control group. The program added 1.3 million paid seats.",
+    title: "Windows and Microsoft 365",
+    body: "I started a program that put Windows developers face to face with customers. Over 700 people took part, from new hires to corporate VPs. In our surveys, 81% said they took on new work.\nAt Microsoft 365 I built and led an applied AI team. We gave support staff recommendations and measured what customers used after the call. Adoption rose 15% against the control group. The wider program added 1.3 million paid seats.",
   },
   xbox: {
     index: "Xbox Family",
@@ -36,9 +36,9 @@ const stories = {
     index: "Head of Product, k-ID",
     when: "2025 to now",
     subtitle: "k-ID",
-    note: "685M+ experiences",
+    note: "692M+ experiences",
     title: "Head of Product at k-ID",
-    body: "I lead a team of seven across product, design and research. We build tools that help apps and games adapt to your age and where you live.\nI started our product lab to take k-ID beyond games. For a teen linking a parent’s account, I built the prototype around the person already signed in. The teen sends the invite.\nWith Kai, a solo developer can adapt a web app with one SDK. We track the rules in 200+ markets. Enterprise teams can manage permissions across all their apps.\nTIME named k-ID one of its Best Inventions of 2025. We’ve powered 685M+ age-adapted experiences across 10+ platforms. Our backers include a16z and Lightspeed.",
+    body: "I lead a team of seven across product, design and research. We build tools that help apps and games adapt to your age and where you live.\nI started our product lab to take k-ID beyond games. For a teen linking a parent’s account, I built the prototype around the person already signed in. The teen sends the invite.\nWith Kai, a solo developer can adapt a web app with one SDK. We track the rules in 200+ markets. Enterprise teams can manage permissions across all their apps.\nTIME named k-ID one of its Best Inventions of 2025. By the end of 2026, k-ID had powered 692M+ age-adapted experiences across 10+ platforms. Our backers include a16z and Lightspeed.",
     links: [
       [
         "My GamesBeat demo",
@@ -53,10 +53,10 @@ const stories = {
   },
   lead: {
     index: "How I lead",
-    when: "Field notes",
+    when: "3 principles",
     note: "How I lead",
-    title: "Monjo’s Musings",
-    body: "I want the team to tell me who we’re building for, what would change their mind and what we’ll stop doing to make room. That’s the conversation I want before anyone writes a spec.",
+    title: "How I lead. Three operating principles",
+    body: "Manage belief. I know it’s working when the team kills my favorite feature to keep a promise we made.\nMake the other call. The minute I say yes to a new priority, I owe somebody a call about the one it replaced.\nBring the builders. I want the people who can change the product in the room with customers.",
   },
   studio: {
     index: "Brimful Co.",

@@ -31,8 +31,8 @@ renderers.mike = () => {
    <button class="turn-pass">Flip</button>
  </div>
  <div class="stub"><div class="receipt">
-  <a href="https://k-id.com/" class="volume">
-   <strong>685M+</strong><span>age-adapted experiences<br>powered by k-ID&nbsp;↗︎</span>
+  <a href="https://k-id.com/" class="volume" title="Company total through December 2026">
+   <strong>692M+</strong><span>age-adapted experiences<br>powered by k-ID&nbsp;↗︎</span>
   </a>
   <div class="credits">
    <a class="investor" href="https://a16z.com/announcement/investing-in-k-id/" aria-label="Backed by Andreessen Horowitz, a16z">
@@ -52,7 +52,7 @@ renderers.mike = () => {
   <div class="lab-note" hidden>
    <h3>I started our product lab at k-ID.</h3>
    <p>We built Kai so one developer can adapt a web app by age and country.</p>
-   <div><a href="https://k-id.com/kai">Explore Kai ↗︎</a></div>
+   <div><a href="https://k-id.com/kai">Explore Kai ↗︎</a><button class="to-lead">How I lead →</button></div>
   </div>
  </div>
  <div class="carry-links"><a href="files/Resume.pdf">Résumé ↗︎</a><a href="https://linkedin.com/in/mikemongeau">LinkedIn ↗︎</a><a href="mailto:mike@mikemongeau.com">Email Mike ↗︎</a></div>
@@ -69,6 +69,7 @@ renderers.mike = () => {
     turn.textContent = front ? "Flip back" : "Flip";
     cue("return");
   }
+  current(".to-lead").onclick = () => switchTo("lead");
   turn.onclick = flip;
   current(".reversible").onclick = (e) => {
     if (!e.target.closest("button, a")) flip();
@@ -141,71 +142,304 @@ renderers.news = (option) => {
     },
   };
 };
-renderers.ai = () => {
-  const chart = `<div class="bars">
-   <div><span>Control</span><div><i></i></div><b>100</b></div>
-   <div><span>With AI</span><div><i></i></div><b>115</b></div>
-   <span>Adoption index · Control = 100</span>
- </div>`;
+renderers.ai = (option) => {
   const sheets = [
-    `<div class="scribbled">${strike("Did we close the ticket?")}<br><b>Did the customer use it?</b></div>
-    <p>At Microsoft&nbsp;365, I built an applied AI team. We gave support agents suggestions and measured what customers used after the call.</p>
-    ${chart}
-    <div class="finding"><b>+15%</b> adoption vs. control</div>`,
-    `<div class="scribbled">One more question.<br><b>Did it help us grow?</b></div>
-    <div class="seats">1.3M</div>
-    <div class="finding"><b>paid seats added</b></div>
-    <div class="program-scope">across the Microsoft 365 program</div>
-    <p>I designed the scorecards our reviewers used to flag bad advice. That showed my team which suggestions to fix.</p>`,
+    {
+      product: "Windows",
+      years: "2017 / 19",
+      category: "Customer research",
+      title: "01 / Discovery",
+      content: `<div class="scribbled">${strike("What did we learn?")}<br><b>What did we change?</b></div>
+        <p>I started a program that put Windows developers face to face with customers. More than 700 people at Microsoft took part, from new hires to corporate VPs.</p>
+        <div class="survey"><span>After meeting customers</span>
+          <div><b>90%</b> of respondents learned something new.</div>
+          <div><b>81%</b> said they changed their backlog.</div>
+        </div>`,
+      next: "Microsoft 365 →",
+    },
+    {
+      product: "Microsoft 365",
+      years: "2019 / 22",
+      category: "Applied AI",
+      title: "02 / Experiment",
+      content: `<div class="scribbled">${strike("Did we close the ticket?")}<br><b>Did the customer use it?</b></div>
+        <p>I built and led an applied AI team. We gave support agents suggestions and measured what customers used after the call.</p>
+        <div class="bars">
+          <div><span>Control</span><div><i></i></div><b>100</b></div>
+          <div><span>With AI</span><div><i></i></div><b>115</b></div>
+          <span>Adoption index · Control = 100</span>
+        </div>
+        <div class="finding"><b>+15%</b> adoption vs. control</div>`,
+      next: "1.3M seats →",
+    },
+    {
+      product: "Microsoft 365",
+      years: "2019 / 22",
+      category: "Applied AI",
+      title: "03 / Growth",
+      content: `<div class="scribbled">One more question.<br><b>Did it help us grow?</b></div>
+        <div class="seats">1.3M</div>
+        <div class="finding"><b>paid seats added</b></div>
+        <div class="program-scope">across the Microsoft 365 program</div>
+        <p>I designed the scorecards our reviewers used to flag bad advice. That showed my team which suggestions to fix.</p>`,
+      next: "← Experiment",
+    },
   ];
-  let n = 0;
+  // The desk cover is the Microsoft 365 experiment. The chronological
+  // path from the disk, player and Index starts with the Windows program.
+  let n = option === "experiment" ? 1 : 0;
   stage.innerHTML = `<div class="experiment" data-lift>
-  <article class="folio">
-    <div class="org"><div class="reporttitle"><i></i> Microsoft 365</div><span>2019 / 22</span></div>
-    <div class="test-heading"><span>Applied AI</span><span class="folio-title"></span></div>
-    <div class="report-content" aria-live="polite"></div>
-    <div class="page-links"><button class="fold">Turn page <span>↗︎</span></button>
-    <button class="to-xbox" hidden>Xbox Family →</button></div>
-  </article>
-  <button class="binder" aria-label="Turn page at the paper clip"><span class="paperclip"></span></button>
- </div>`;
-  const data = current(".report-content"),
-    button = current(".fold");
+    <article class="folio">
+      <div class="org"><div class="reporttitle"></div><span></span></div>
+      <div class="test-heading"><span></span><span class="folio-title"></span></div>
+      <div class="report-content" aria-live="polite" aria-atomic="true"></div>
+      <div class="page-links">
+        <button class="to-windows" hidden>← Windows</button>
+        <button class="fold"></button>
+        <button class="to-xbox" hidden>Xbox Family →</button>
+      </div>
+    </article>
+    <button class="page-edge" aria-label="Turn page at the right edge or folded corner"></button>
+    <button class="binder" aria-label="Turn page at the paper clip"><span class="paperclip"></span></button>
+  </div>`;
   function show() {
-    current(".folio-title").textContent = n ? "02 / Growth" : "01 / Experiment";
-    data.innerHTML = sheets[n];
-    button.innerHTML = n ? "← Experiment" : "See the growth result <span>↗︎</span>";
-    current(".to-xbox").hidden = !n;
+    const page = sheets[n];
+    current(".org .reporttitle").innerHTML = "<i></i>" + page.product;
+    current(".org span").textContent = page.years;
+    current(".test-heading span").textContent = page.category;
+    current(".folio-title").textContent = page.title;
+    current(".report-content").innerHTML =
+      `<span class="sr">${page.product}. Page ${n + 1} of ${sheets.length}.</span>` + page.content;
+    current(".to-windows").hidden = n !== 1;
+    current(".fold").textContent = page.next;
+    current(".to-xbox").hidden = n !== sheets.length - 1;
     restart(current(".folio"), "turn-sheet");
   }
-  function turn() {
-    n = 1 - n;
+  function turn(step = 1) {
+    n = (n + step + sheets.length) % sheets.length;
     show();
     cue("leaf");
   }
-  button.onclick = turn;
-  current(".binder").onclick = turn;
+  // The backing sheets use pseudo-elements. Their visible edges belong to the
+  // stack even when they extend past the front sheet on short screens.
+  current(".experiment").onclick = (event) => {
+    if (event.target === event.currentTarget || event.target.closest(".page-edge, .binder")) turn();
+    else if (event.target.closest(".to-windows")) turn(-1);
+    else if (event.target.closest(".fold")) turn(n === sheets.length - 1 ? -1 : 1);
+  };
   current(".to-xbox").onclick = () => switchTo("xbox");
   show();
   return {
     key(e) {
-      if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
-        turn();
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        turn(e.key === "ArrowLeft" ? -1 : 1);
         return true;
       }
     },
   };
 };
 
-// The screen and the controller operate the same three views. Actual gamepads
-// are only sampled while this object is up, and never required.
-renderers.xbox = () => {
+// The charged face follows the molded X from xbox.webp, in a 120-unit circle.
+const xboxFace = `<circle r="60" fill="currentColor"/>
+  <path fill="#fff" d="M-38 -46.43C-30 -51 -16 -50 0 -41C16 -50 30 -51 38 -46.43
+    A60 60 0 0 1 42 -42.85C35 -42 26 -35 17 -27C31 -10 49 19 46 38.52
+    A60 60 0 0 1 41 43.8C43 31 13 -4 0 -13C-13 -4 -43 31 -41 43.8
+    A60 60 0 0 1 -46 38.52C-49 19 -31 -10 -17 -27C-26 -35 -35 -42 -42 -42.85
+    A60 60 0 0 1 -38 -46.43Z"/>`;
+
+// Move the camera toward the crossing of the X. Redraw the vector at its
+// actual screen size so the edges stay sharp even on a wide display.
+function flyThroughGuide(guide, arrive) {
+  const room = guide.closest(".read");
+  const disc = guide.firstElementChild;
+  const button = disc.getBoundingClientRect(),
+    box = room.getBoundingClientRect();
+  const x = button.x + button.width / 2,
+    y = button.y + button.height / 2;
+  const tilt = parseFloat(getComputedStyle(guide.parentElement).rotate) || 0;
+  const size = parseFloat(getComputedStyle(disc).width);
+  const flight = document.createElement("div");
+  flight.className = "x-flight";
+  flight.setAttribute("aria-hidden", "true");
+  flight.innerHTML = `<svg><g>${xboxFace}</g></svg><span>m0nj0</span>`;
+  modal.append(flight);
+  const symbol = flight.querySelector("g"),
+    cross = symbol.querySelector("path");
+  const tag = flight.lastElementChild;
+  const start = performance.now();
+  room.style.transformOrigin = `${x - box.left}px ${y - box.top}px`;
+  const ease = (n) => {
+    n = Math.max(0, Math.min(1, n));
+    return n * n * (3 - 2 * n);
+  };
+  let frame;
+  function draw(now) {
+    const t = Math.min(1, Math.max(0, (now - start) / 550));
+    const w = innerWidth,
+      h = innerHeight;
+    const drift = ease(t / 0.76);
+    const dx = (w / 2 - x) * drift,
+      dy = (h / 2 - y) * drift;
+    const scale = ((10 * Math.hypot(w, h)) / size) ** (t ** 1.5);
+    const angle = tilt * (1 - drift);
+    symbol.setAttribute(
+      "transform",
+      `translate(${x + dx} ${y + dy}) rotate(${angle}) scale(${(size * scale) / 120}) translate(0 ${26 * ease((t - 0.32) / 0.44)})`,
+    );
+    // Fly into the center of the cutout, keeping the surrounding shell in motion.
+    room.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.min(scale, 3.5)})`;
+    room.style.opacity = 1 - ease((t - 0.27) / 0.34);
+    const dark = ease((t - 0.34) / 0.29);
+    cross.setAttribute("fill", `rgb(${255 - 240 * dark},${255 - 234 * dark},${255 - 237 * dark})`);
+    tag.style.opacity = ease((t - 0.75) / 0.23);
+    if (t < 1) frame = requestAnimationFrame(draw);
+    else arrive();
+  }
+  draw(start);
+  return () => {
+    cancelAnimationFrame(frame);
+    room.style.transform = room.style.transformOrigin = room.style.opacity = "";
+    flight.remove();
+  };
+}
+
+const xboxProfile = "https://play.xbox.com/user/m0nj0";
+function bindXboxGuide(guide) {
+  const threshold = 500;
+  guide.innerHTML = `<span class="guide-light" aria-hidden="true"><svg viewBox="-60 -60 120 120">${xboxFace}</svg></span>`;
+  let press, flight, fallback;
+  function release() {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press = null;
+    guide.classList.remove("powering");
+  }
+  function reset() {
+    release();
+    clearTimeout(fallback);
+    flight?.();
+    flight = null;
+    guide.classList.remove("charged");
+  }
+  function launch() {
+    if (document.hidden || !guide.isConnected || !modal.open || flight) return release();
+    guide.classList.add("charged");
+    release();
+    function arrive() {
+      // Same tab keeps the transition intact and avoids delayed popup blocking
+      // on iOS. Restore the desk if navigation is blocked or the visitor returns.
+      fallback = setTimeout(reset, 3500);
+      const story = current("[data-code][aria-pressed=true]").dataset.code;
+      // Keep the current chapter on a history traversal, including engines
+      // that have evicted the document from their back/forward cache.
+      try {
+        history.replaceState(
+          {
+            ...history.state,
+            deskReturn: { story, top: modal.querySelector(".read").scrollTop, row: originRow?.dataset.go },
+          },
+          "",
+        );
+      } catch {}
+      window.location.assign(xboxProfile);
+    }
+    if (reduce.matches) arrive();
+    else flight = flyThroughGuide(guide, arrive);
+  }
+  function start(id, time) {
+    if (press || guide.classList.contains("charged")) return;
+    guide.classList.add("powering");
+    press = { id, time, timer: setTimeout(launch, threshold) };
+  }
+  function end(id, time) {
+    if (press?.id !== id) return;
+    if (time - press.time >= threshold) launch();
+    else release();
+  }
+  function onButton(e) {
+    const r = guide.getBoundingClientRect();
+    return Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) <= r.width / 2;
+  }
+  guide.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0 || press) return;
+    guide.setPointerCapture(e.pointerId);
+    start(e.pointerId, e.timeStamp);
+  };
+  guide.onpointermove = (e) => {
+    if (press?.id === e.pointerId && !onButton(e)) release();
+  };
+  guide.onpointerup = (e) => {
+    if (press?.id !== e.pointerId) return;
+    if (onButton(e)) end(e.pointerId, e.timeStamp);
+    else release();
+  };
+  guide.onpointercancel = guide.onlostpointercapture = release;
+  guide.oncontextmenu = (e) => e.preventDefault();
+  guide.onkeydown = (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || !["Enter", " "].includes(e.key)) return;
+    e.preventDefault();
+    if (!e.repeat) start(e.key, e.timeStamp);
+  };
+  guide.onkeyup = (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    // Space can synthesize a second, zero-detail click on keyup on touch PCs.
+    e.preventDefault();
+    end(e.key, e.timeStamp);
+  };
+  // WebKit blurs a previously keyboard-focused button on pointerdown.
+  // Pointer cancellation belongs to capture loss, not focus changes.
+  guide.onblur = () => {
+    if (typeof press?.id === "string") release();
+  };
+  // A screen reader can issue an activation without a physical down event.
+  guide.onclick = (e) => {
+    if (e.isTrusted && !e.detail && !press && !guide.classList.contains("charged")) launch();
+  };
+  const listeners = new AbortController(),
+    options = { signal: listeners.signal };
+  window.addEventListener("blur", release, options);
+  window.addEventListener("pagehide", reset, options);
+  document.addEventListener("visibilitychange", reset, options);
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.target !== guide) release();
+    },
+    { ...options, capture: true },
+  );
+  return () => {
+    reset();
+    listeners.abort();
+  };
+}
+
+// A cached document already has its controller and scroll position.
+window.addEventListener("pageshow", (event) => {
+  const resume = history.state?.deskReturn;
+  if (!resume) return;
+  const { deskReturn, ...rest } = history.state;
+  try {
+    history.replaceState(rest, "");
+  } catch {}
+  if (event.persisted || modal.open || !["a", "x", "y"].includes(resume.story)) return;
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") return;
+  const row = Array.from(list.querySelectorAll("[data-go]")).find((r) => r.dataset.go === resume.row);
+  if (row) {
+    originRow = row;
+    trigger = $("#index");
+  }
+  openItem("xbox", row || $("#desk .xbox"), resume.story);
+  modal.querySelector(".read").scrollTop = resume.top;
+  current('[data-xkey="guide"]').focus({ preventScroll: true });
+});
+
+renderers.xbox = (chapter) => {
   const views = [
     [
       "a",
       "App",
-      "What gets fixed first?",
-      "I led five PMs on Xbox Family. We used parent interviews and thousands of reviews to decide what to rebuild. The app climbed back to 4.2+ stars.",
+      "How do we win parents back?",
+      "I led five PMs on Xbox Family. As ratings fell, I interviewed parents and analyzed thousands of reviews. We redesigned the app. It climbed back to 4.2+ stars.",
       "+21%",
       "monthly active users, year over year",
     ],
@@ -221,7 +455,7 @@ renderers.xbox = () => {
       "y",
       "Team",
       "How do you keep both screens in sync?",
-      "A parent changes a setting on their phone. It has to work on their kid’s console. I led the PMs coordinating the app, family services and identity.",
+      "A parent changes a setting on their phone. It has to work on their kid’s console. I led the PMs who kept the app, family services and identity in sync.",
       "3",
       "engineering teams across console, PC and mobile",
     ],
@@ -232,12 +466,15 @@ renderers.xbox = () => {
     ["b", "B, go back", 82.24, 28],
     ["x", "X, account setup", 68.83, 27.48],
     ["y", "Y, the team", 75.55, 18.1],
-    ["guide", "Xbox, first story", 50, 12.99],
+    ["guide", "Hold for half a second to open m0nj0’s Xbox profile", 50, 12.99],
     ["stick", "Left stick, previous story", 24.55, 27.18],
     ["stick2", "Right stick, next story", 63.05, 48.7],
     ["cross", "D-pad, previous or next story", 36.95, 50.97],
     ["left", "View, previous story", 42.72, 27.12],
     ["right", "Menu, next story", 57.23, 27.14],
+    ["lb", "Left bumper, previous story", 25.25, 2.8],
+    ["rb", "Right bumper, next story", 74.75, 2.8],
+    ["share", "Show Xbox profile link", 50, 35.1],
   ];
   stage.innerHTML = `<div class="console">
    <div class="projection">
@@ -248,6 +485,10 @@ renderers.xbox = () => {
    <div class="controller" data-lift>
     <img src="assets/xbox.webp" draggable="false" alt=""><span class="keycaps" aria-hidden="true"></span>
     ${keys.map(([k, label, x, y]) => `<button aria-label="${label}" style="left:${x}%;top:${y}%" data-xkey="${k}"></button>`).join("")}
+    <div class="gamer-tag" id="gamer-tag" hidden>
+      <a href="${xboxProfile}" target="_blank" rel="noopener noreferrer" aria-label="m0nj0 on Xbox, new tab">m0nj0 ↗︎</a>
+      <button class="copy-profile" aria-live="polite">Copy Xbox link</button>
+    </div>
    </div>
  </div>`;
   current(".to-mike").onclick = () => switchTo("mike");
@@ -259,9 +500,35 @@ renderers.xbox = () => {
         `<section data-screen="${code}"><h3>${heading}</h3><p>${description}</p><div class="xresult"><strong>${stat}</strong><span>${message}</span></div></section>`,
     )
     .join("");
+  const share = current('[data-xkey="share"]'),
+    tag = current(".gamer-tag"),
+    copy = current(".copy-profile");
+  share.setAttribute("aria-controls", tag.id);
+  function showTag(open) {
+    tag.hidden = !open;
+    share.setAttribute("aria-expanded", String(open));
+    share.setAttribute("aria-label", (open ? "Hide" : "Show") + " Xbox profile link");
+    copy.textContent = "Copy Xbox link";
+  }
+  showTag(false);
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(xboxProfile);
+      copy.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(tag.querySelector("a"));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copy.textContent = "Use the link above";
+    }
+  };
   const act = (key, first = false) => {
+    if (key === "share") return showTag(tag.hidden);
+    if (!tag.hidden) showTag(false);
     if (key === "b") return back(modal);
-    const move = { right: 1, left: -1, down: 1, up: -1, stick2: 1, stick: -1, cross: 1 }[key];
+    const move = { right: 1, left: -1, down: 1, up: -1, stick2: 1, stick: -1, cross: 1, lb: -1, rb: 1 }[key];
     selected = move
       ? (selected + move + 3) % 3
       : Math.max(
@@ -274,7 +541,11 @@ renderers.xbox = () => {
       el.setAttribute("aria-pressed", String(k === el.dataset.code));
     if (!first) {
       restart(box, "project");
-      tapFlash(current('[data-xkey="' + (move ? "cross" : k) + '"]'));
+      tapFlash(
+        current(
+          '[data-xkey="' + (["lb", "rb", "stick", "stick2"].includes(key) ? key : move ? "cross" : k) + '"]',
+        ),
+      );
       if (!reduce.matches)
         shell.animate(
           [
@@ -286,14 +557,15 @@ renderers.xbox = () => {
       cue("pad");
     }
   };
-  act("a", true);
+  act(chapter || "a", true);
   current(".map").onclick = (e) => {
     const el = e.target.closest("[data-code]");
     if (el) act(el.dataset.code);
   };
+  const disconnectGuide = bindXboxGuide(current('[data-xkey="guide"]'));
   shell.onclick = (e) => {
     const key = e.target.closest("[data-xkey]")?.dataset.xkey;
-    if (!key) return;
+    if (!key || key === "guide") return;
     if (key === "cross") {
       const rect = e.target.getBoundingClientRect(),
         x = (e.clientX - rect.left) / rect.width - 0.5,
@@ -310,11 +582,11 @@ renderers.xbox = () => {
       const pad = [...navigator.getGamepads()].find((ctrl) => ctrl?.mapping === "standard");
       if (!pad) return;
       const button = pad.buttons.findIndex(
-        (btn, i) => btn.pressed && [0, 1, 2, 3, 12, 13, 14, 15].includes(i),
+        (btn, i) => btn.pressed && [0, 1, 2, 3, 4, 5, 12, 13, 14, 15].includes(i),
       );
       const dir = pad.axes[0] > 0.65 ? 1 : pad.axes[0] < -0.65 ? -1 : 0;
       const key =
-        ["a", "b", "x", "y"][button] ||
+        ["a", "b", "x", "y", "lb", "rb"][button] ||
         { 12: "up", 13: "down", 14: "left", 15: "right" }[button] ||
         (dir === 1 ? "right" : dir === -1 ? "left" : "");
       const before = was;
@@ -349,47 +621,46 @@ renderers.xbox = () => {
       return true;
     },
     destroy() {
+      disconnectGuide();
       window.removeEventListener("gamepadconnected", connect);
       cancelAnimationFrame(frame);
     },
   };
 };
-// A pencil edits the question in place. Drag the real pencil directly on the mat to draw.
+// The pencil carries three decisions. The notebook is for observations.
 renderers.lead = () => {
-  const prompts = [
+  const principles = [
     [
-      "Before the spec",
-      "How do we build it?",
-      "What would make us drop it?",
-      "I want to hear what could kill my favorite idea while it’s still cheap to change my mind.",
+      "Manage the backlog.",
+      "Manage belief.",
+      "I know it’s working when the team kills my favorite feature to keep a promise we made.",
     ],
     [
-      "With the team",
-      "What’s in the backlog?",
-      "Who believes in this?",
-      "If I’m the only one who can explain why this matters, I’ve got a team waiting for instructions.",
+      "We’ll squeeze it in.",
+      "Make the other call.",
+      "The minute I say yes to a new priority, I owe somebody a call about the one it replaced.",
     ],
     [
-      "Out of the building",
-      "What did we learn?",
-      "What will we change?",
-      "I put people building Windows face to face with customers. 81% of participants changed their backlogs.",
+      "Send the findings.",
+      "Bring the builders.",
+      "I started out taking support calls. Now I want the person who can fix the problem to hear it firsthand.",
     ],
   ];
   let n = 0;
   stage.innerHTML = `<div class="edit">
-   <button data-lift class="red-pencil" aria-label="Pencil, revise the question"><img src="assets/pen.webp" alt=""></button>
+   <button data-lift class="red-pencil" aria-label="Pencil, next principle"><img src="assets/pen.webp" alt=""></button>
    <div class="edit-copy" aria-live="polite"></div>
-   <div class="edit-tools"><button class="next-question">Next question →</button><button class="use-pencil">Draw on desk ↗︎</button></div>
+   <div class="edit-tools"><button class="next-question">Next principle →</button><button class="use-pencil">Draw on desk →</button></div>
  </div>`;
   const el = current(".edit-copy"),
     pencil = current(".red-pencil");
   function revise(dir = 1, initial = false) {
-    n = (n + dir + prompts.length) % prompts.length;
-    const [where, old, headline, note] = prompts[n];
-    el.innerHTML = `<span class="edit-date">${where} &nbsp; / &nbsp; 0${n + 1}</span>
+    n = (n + dir + principles.length) % principles.length;
+    const [old, headline, note] = principles[n];
+    el.innerHTML = `<span class="edit-date">How I lead &nbsp; / &nbsp; 0${n + 1} of 03</span>
    <div class="edit-line">${strike(old)}</div>
    <h3>${headline}</h3><p>${note}</p>`;
+    current(".next-question").textContent = n === principles.length - 1 ? "Read again ↺" : "Next principle →";
     if (!initial) cue("graphite");
     restart(el, "revised");
     restart(pencil, "scribble");

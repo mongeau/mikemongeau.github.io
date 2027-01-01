@@ -267,7 +267,7 @@ const soundSwitch = "#sound, .quiet, [data-key=loud], .player[data-view=settings
 function switchTarget(e) {
   const el = e.target.closest?.("button, a[href], [role=button], .thing.book");
   if (!el || el.matches(soundSwitch)) return null;
-  if (el.matches(":disabled, [aria-disabled=true], .kin-copy, .pp, .play-record")) return null;
+  if (el.matches(":disabled, [aria-disabled=true], .kin-copy, .pp, .play-record, .disc, .click-sketch")) return null;
   if (el.matches(".talk, .player[data-view=radio] .center")) return null;
   return el;
 }
@@ -587,6 +587,16 @@ tankRow.dataset.go = "tank";
 tankRow.innerHTML = "Ink Tank<span>Try a sketch</span>";
 tankRow.onclick = () => openItem("studio", tankRow, "tank");
 $("#offlist").append(tankRow);
+for (const [id, title, label, deviceId] of [
+  ["musings", "Monjo’s Musings", "10 notebook pages", "studio"],
+  ["mix", "Monjō", "My music", "support"],
+]) {
+  const row = document.createElement("button");
+  row.dataset.go = id;
+  row.innerHTML = title + "<span>" + label + "</span>";
+  row.onclick = () => openItem(deviceId, row, id);
+  $("#offlist").append(row);
+}
 const px = (el, key) => parseFloat(el.style.getPropertyValue(key)) || 0;
 desk.addEventListener("pointerover", (e) => {
   if (hold || e.pointerType !== "mouse") return;
@@ -664,7 +674,10 @@ desk.addEventListener("pointermove", (e) => {
     bounds.left - rect.left - margin + 3,
     bounds.right - rect.right + margin - 3,
   );
-  const sy = limit(e.clientY - y, bounds.top - rect.top + 6, bounds.bottom - rect.bottom - 8);
+  // The arrow points up. Let the badge slide past the top of the mat far
+  // enough to uncover the whole drawing, keeping the bottom in reach.
+  const overhang = item.dataset.id === "mike" ? Math.max(0, Math.min(rect.height * .45, rect.height - 80)) : 0;
+  const sy = limit(e.clientY - y, bounds.top - rect.top + 6 - overhang, bounds.bottom - rect.bottom - 8);
   item.style.setProperty("--dx", dx + sx + "px");
   item.style.setProperty("--dy", dy + sy + "px");
   if (item.classList.contains("zune")) wire();
@@ -696,7 +709,7 @@ desk.addEventListener("click", (e) => {
   skipClick = false;
   if (el && (e.detail === 0 || !once)) {
     const id = el.dataset.id || "studio";
-    const option = el.classList.contains("cover") ? "musings" : undefined;
+    const option = el.classList.contains("cover") ? "musings" : id === "ai" ? "experiment" : undefined;
     openItem(id, el, option);
   }
 });

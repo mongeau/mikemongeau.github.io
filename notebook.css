@@ -269,6 +269,60 @@
 .memo .doodle {
   margin: -0.35cqw 0;
 }
+#object .memo .click-sketch {
+  display: block;
+  width: 58cqw;
+  min-height: 44px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.click-sketch svg {
+  display: block;
+  pointer-events: none;
+}
+.click-sketch .mouse-key {
+  fill: currentColor;
+  fill-opacity: 0.07;
+}
+.click-sketch:is(:hover, :focus-visible) .mouse-key {
+  fill-opacity: 0.23;
+}
+.click-sketch[data-stroke="down"] .mouse-key {
+  fill-opacity: 0.93;
+}
+.click-sketch[data-stroke="down"] .mouse-down,
+.click-sketch[data-stroke="up"] .mouse-up {
+  stroke: #b13a23;
+  stroke-width: 3.3;
+}
+.click-sketch[data-stroke="down"] .mouse-up,
+.click-sketch[data-stroke="up"] .mouse-down {
+  opacity: 0.36;
+}
+#object .click-sketch:focus-visible {
+  outline: 2px solid #163f99;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .click-sketch .mouse-key {
+    transition:
+      fill-opacity 90ms,
+      transform 90ms;
+  }
+  .click-sketch[data-stroke="down"] .mouse-key {
+    transform: translateY(2px);
+  }
+  .click-sketch[data-stroke="up"] .mouse-up {
+    animation: spring-up 240ms ease-out;
+  }
+  @keyframes spring-up {
+    40% {
+      transform: translateY(-5px);
+    }
+  }
+}
 .memo .aside {
   color: #242b32;
   rotate: 1.2deg;

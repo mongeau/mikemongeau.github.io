@@ -75,19 +75,19 @@ function playerStart(option) {
    </div>
    <div class="sr" role="status" id="lcd-status"></div>
   </div>
-  <button class="liner-jump">How I got into product ↓</button>
+  <button class="liner-jump">How I won this Zune ↓</button>
   <div class="sleeve-notes">
-   <div class="disc" aria-hidden="true"><span></span></div>
+   <button class="disc" aria-label="Play After Hours"><span></span></button>
    <div class="liner">
     <div class="edition"><span>Microsoft</span><span>2006 / 2017</span></div>
     <h3 tabindex="-1">How I got<br>into product.</h3><img class="sleeveprint" src="assets/after-hours.svg" alt="">
     <ol>
-     <li><b>SharePoint</b>I went from answering calls to debugging customers’ code as an escalation engineer.</li>
-     <li><b>Zune, KIN &amp; Windows Phone</b>I moved into support operations. Now I could push to fix what kept people calling. <button class="kin-jump">Pick up the KIN ONE →</button></li>
-     <li><b>Windows</b>I brought 30+ people from engineering and support together to review releases. We helped cut the incident rate by 58%.</li>
+     <li><b>SharePoint</b>I went from answering calls to debugging code. I won Hack SharePoint for finding an XSS bug. The prize was this Zune.</li>
+     <li><b>Zune, KIN &amp; Windows Phone</b>Later, I worked on the Zune itself. In support operations, I pushed to fix what kept people calling. <button class="kin-jump">Pick up the KIN ONE →</button></li>
+     <li><b>Windows</b>I brought 30+ people from engineering and support together to review releases. We helped cut the support incident rate by 58%.</li>
     </ol>
     <div class="record-links"><button class="play-record">Play After Hours</button>
-      <button class="to-ai">Microsoft 365 →</button></div>
+      <button class="to-ai">Windows →</button></div>
    </div>
    <section class="mix-card" aria-label="Music by Mike Mongeau" hidden>
     <div class="mix-credit"><span>Music by Mike Mongeau</span>
@@ -494,6 +494,7 @@ function playerStart(option) {
           : "Open selected track in Spotify player"
         : (isPlaying ? "Pause" : "Play") + " After Hours",
     );
+    current(".disc").setAttribute("aria-label", current(".pp").getAttribute("aria-label"));
     current(".battery span").textContent =
       screen === "mix" ? counter() : isPlaying ? clockFace(record.currentTime) : "";
     if (changed) current(".play-record").textContent = isPlaying ? "Pause After Hours" : "Play After Hours";
@@ -634,7 +635,7 @@ function playerStart(option) {
       };
     }
     if (name === "pictures") {
-      lcd.innerHTML = `<div class="picture"><h3>ink tank</h3>${tankArt()}${button("sketch", "Draw a fish ↗︎")}</div>`;
+      lcd.innerHTML = `<div class="picture"><h3>ink tank</h3>${tankArt()}${button("sketch", "Draw a fish →")}</div>`;
       const aquarium = current(".aquarium");
       ocean = openSea(buttons, aquarium);
       aquarium.addEventListener("click", () => ocean.release());
@@ -645,7 +646,7 @@ function playerStart(option) {
       lcd.innerHTML = `<div class="radio-demo"><h3>bweep</h3><span>Radio demo · Mic off</span><p class="radio-note" aria-live="polite">Hold the button. Let go for a reply.</p>${button("talk", "Hold to talk", "talk")}</div>`;
     }
     if (name === "liner notes") {
-      lcd.innerHTML = `<div class="z-type"><h3>liner notes</h3><p>I’d just sold something I built.</p><p>Now I was hearing what broke in somebody else’s product.</p>${button("disk", "Open the disk ↗︎")}</div>`;
+      lcd.innerHTML = `<div class="z-type"><h3>liner notes</h3><p>I won this Zune in Microsoft’s Hack SharePoint contest.</p><p>Now you can play my music on it.</p>${button("tracks", "My music →")}</div>`;
     }
     if (name === "settings") {
       lcd.innerHTML = `<div class="z-type"><h3>settings</h3>${button("loud", "sound " + (enabled ? "on" : "off"), "sound-option")}${button("tint", "color • " + ["rose", "lime", "ice", "sunset"][accent])}<span>Use the pad to change color.</span></div>`;
@@ -696,7 +697,7 @@ function playerStart(option) {
         return;
       }
       if (screen === "settings") return action("loud");
-      if (screen === "liner notes") return action("disk");
+      if (screen === "liner notes") return action("tracks");
       return show("menu");
     }
     if (key === "tint") {
@@ -754,6 +755,7 @@ function playerStart(option) {
     tapFlash(el);
     action(k);
   };
+  current(".disc").onclick = () => action("play");
   current(".play-record").onclick = () => {
     if (screen !== "music") show("music");
     play();
@@ -867,7 +869,7 @@ function playerStart(option) {
     }
   });
   for (const type of ["timeupdate", "loadedmetadata", "play", "pause", "ended"]) on(record, type, status);
-  show(option === "tank" ? "pictures" : option === "radio" ? "radio" : "menu");
+  show(option === "tank" ? "pictures" : option === "radio" ? "radio" : option === "mix" ? "mix" : "menu");
   return {
     key(e) {
       if (e.target.matches("input")) return false;

@@ -4,7 +4,7 @@ let kinDraft = "";
 function kinCover() {
   return `<span class="kin-base" aria-hidden="true"></span>
     <span class="kin-lid" aria-hidden="true">
-      <span class="kin-display"><span>MIKE</span><i></i></span>
+      <span class="kin-display"><img src="assets/kin-logo.svg" alt="" draggable="false"></span>
       <span class="kin-home"></span>
     </span>`;
 }

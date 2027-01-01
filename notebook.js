@@ -55,15 +55,93 @@ const pickles = handArt(
 const friends = handArt(
   "M12 27C11 6 46 8 44 27S9 48 12 27M3 73Q22 13 55 71M95 35C88 10 133 7 132 35S100 57 95 35M80 84Q111 29 148 84M177 22C177 3 205 6 206 24S177 45 177 22M169 62Q191 19 218 61M53 30L82 32M72 24L82 32 71 39M139 32L170 24M152 19L170 24L159 36M123 92L189 75M10 87L63 92",
 );
+// Let the reader separate the two halves of the desk's actual switch sound.
+const mouseDrawing = svg(
+  `<path d="M123 23C120 9 137 19 138 8Q139 2 126 3"/>
+    <path d="M92 59Q91 22 121 22Q152 21 155 55Q159 90 124 92Q92 94 92 59Z"/>
+    <path d="M93 51Q118 55 154 50M123 23L124 36M124 47L124 53M121 37Q125 32 127 37L127 44Q122 51 121 44Z"/>
+    <path class="mouse-key" d="M96 48Q96 27 120 25L120 47Z"/>
+    <g class="mouse-down">
+      <path d="M68 15L69 45M58 34L69 47L79 33M6 72L26 71L30 64L34 83L40 52L45 86L50 61L55 73L59 69L66 72L79 71"/>
+    </g>
+    <g class="mouse-up">
+      <path d="M181 47Q179 34 182 16M170 28L182 14L192 27M169 71L187 72L190 64L193 79L197 57L200 84L203 62L206 77L210 66L212 75L216 71L239 70"/>
+    </g>`,
+  "0 0 245 98",
+);
+function wireMouse() {
+  const button = current(".click-sketch");
+  if (!button) return;
+  let held = null;
+  function press(id) {
+    if (held !== null) return;
+    held = id;
+    button.dataset.stroke = "down";
+    tactile("press");
+  }
+  function release(id) {
+    if (held !== id) return;
+    held = null;
+    button.dataset.stroke = "up";
+    tactile("release");
+  }
+  function cancel() {
+    if (held === null) return;
+    held = null;
+    delete button.dataset.stroke;
+  }
+  button.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    button.setPointerCapture(e.pointerId);
+    press(e.pointerId);
+  };
+  button.onpointerup = (e) => release(e.pointerId);
+  button.onlostpointercapture = button.onpointercancel = cancel;
+  button.onblur = () => {
+    if (typeof held === "string") cancel();
+  };
+  button.oncontextmenu = (e) => e.preventDefault();
+  button.onkeydown = (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    if (!e.repeat) press(e.key);
+  };
+  button.onkeyup = (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    release(e.key);
+  };
+  button.onclick = (e) => {
+    if (e.detail === 0) {
+      button.dataset.stroke = "up";
+      tactile();
+    }
+  };
+}
+
 const thoughts = [
   {
-    old: "Manage the backlog.",
-    head: "Manage belief.",
-    body: "I know it’s working when the team kills my favorite feature to keep a promise we made.",
-    footer: "Give me a minute. I loved that thing.",
+    old: "One click.",
+    head: "Two sounds.",
+    body: "Press the mouse below. Hold it for a beat. Now let go.",
+    footer: "Get the second one right and a piece of glass has a spring in it.",
+    art: mouseDrawing,
+  },
+  {
+    old: "Screen time’s up.",
+    head: "It’s overtime.",
+    body: "A parent sees five more minutes. A kid sees three friends they’re about to let down.",
+    footer: "I’d build “Finish this match.”",
     art: handArt(
-      "M24 40C4 15 41 -2 54 24C69 -2 108 16 83 42L54 71ZM16 80L99 6M110 27L179 23M115 48L167 45M118 65L148 66M175 60L188 75L212 36",
+      "M44 16L176 13L180 78L42 81ZM55 25L168 23L169 69L55 72ZM72 34L85 33L85 45L74 46L72 58L87 57M132 33L146 31L146 43L132 45L131 57L149 57M109 39L111 39M109 51L111 51M22 40L7 36M27 62L16 70M190 37L210 28M190 55L206 61",
     ),
+  },
+  {
+    old: "Just thinking out loud.",
+    head: "What if it were blue?",
+    body: "Takes me five seconds to say that. Depending on my title, it can cost somebody an afternoon.",
+    footer: "I try to go last.",
+    art: handArt("M39 19L81 16L87 60L45 64ZM44 26L76 22M48 35L81 27M45 43L83 36L46 51L83 42L47 56L85 49M91 33L131 31M120 23L132 32L121 41M169 17C127 14 125 83 171 82C215 81 215 14 169 17M169 25L168 52L186 62M155 8L182 7M169 8L169 16"),
   },
   {
     old: "Write the PRD.",
@@ -89,27 +167,11 @@ const thoughts = [
     art: handArt("M64 90L60 9L124 5L127 89ZM68 19L116 16M68 76L118 74M87 83L96 82M79 30L105 29L106 48L78 49ZM141 89L100 61Q96 51 106 55L158 72L145 58Q144 49 154 53L190 72L202 91M93 55L90 66M88 53L77 58M106 47L116 43"),
   },
   {
-    old: "Just thinking out loud.",
-    head: "What if it were blue?",
-    body: "Takes me five seconds to say that. Depending on my title, it can cost somebody an afternoon.",
-    footer: "I try to go last.",
-    art: handArt("M39 19L81 16L87 60L45 64ZM44 26L76 22M48 35L81 27M45 43L83 36L46 51L83 42L47 56L85 49M91 33L131 31M120 23L132 32L121 41M169 17C127 14 125 83 171 82C215 81 215 14 169 17M169 25L168 52L186 62M155 8L182 7M169 8L169 16"),
-  },
-  {
     old: "Write the pitch.",
     head: "Text your brother.",
     body: "You just found an app he’s going to love. What do you type above the link?",
     footer: "There’s the first draft of your homepage.",
     art: handArt("M22 13Q20 6 36 8L149 6Q165 4 164 17L165 48Q166 58 150 58L74 59L45 76L51 60L32 61Q20 62 22 46ZM38 26L139 23M39 42L105 40M122 75Q129 53 151 68L161 78Q162 92 149 92L136 86M167 69L180 58Q198 56 198 70L177 88Q168 92 162 83M142 74L175 76"),
-  },
-  {
-    old: "Screen time’s up.",
-    head: "It’s overtime.",
-    body: "A parent sees five more minutes. A kid sees three friends they’re about to let down.",
-    footer: "I’d build “Finish this match.”",
-    art: handArt(
-      "M44 16L176 13L180 78L42 81ZM55 25L168 23L169 69L55 72ZM72 34L85 33L85 45L74 46L72 58L87 57M132 33L146 31L146 43L132 45L131 57L149 57M109 39L111 39M109 51L111 51M22 40L7 36M27 62L16 70M190 37L210 28M190 55L206 61",
-    ),
   },
   {
     old: "Prevent mistakes.",
@@ -139,7 +201,9 @@ function musings(n) {
   <h3>Monjo’s Musings</h3>
   <div class="revision">${strike(t.old)}<strong>${t.head}</strong></div>
   <p>${t.body}</p>
-  <div class="doodle">${t.art}</div>
+  ${t.art === mouseDrawing
+    ? `<button class="doodle click-sketch" aria-label="Press and release the mouse to try both click sounds">${t.art}</button>`
+    : `<div class="doodle">${t.art}</div>`}
   <p class="aside">${t.footer}</p>
   <div class="turn-thought"><button class="prior" data-turn="prior" aria-label="Previous thought">←</button><span>${n + 1} / ${thoughts.length}</span><button class="another" data-turn="muse">${n === thoughts.length - 1 ? "Read again ↺" : "Next thought →"}</button></div>
  </div>`;
@@ -157,16 +221,16 @@ const bookPage = (id, n) => {
   <span class="inkguide">Draw here</span>
  </div>
  <div class="line-tools"><button data-turn="doodle">Use a sketch</button><button data-turn="erase">Undo</button></div>
- <button class="release-fish" data-turn="swim">Send to Zune ↗︎</button><span class="sr" role="status" id="fish-status"></span>
+ <button class="release-fish" data-turn="swim">Send to Zune →</button><span class="sr" role="status" id="fish-status"></span>
  </div>`;
   const content = {
     studio: `<p>I started a little studio in Normandy Park, WA. We have a machine that prints app ideas.</p>
    <button class="ticket" data-turn="tank"><span><b>BRIMFUL CO.</b><b>083 / 100</b></span>
-   <span><strong>Ink Tank</strong>${fishDrawing()}</span><span>Draw a fish for the Zune ↗︎</span></button>`,
+   <span><strong>Ink Tank</strong>${fishDrawing()}</span><span>Draw a fish for the Zune →</span></button>`,
     bweep: `<div class="rev-note">${strike("Send a voice note.")}<br>Do we need pickles?</div>
     <div class="doodle">${pickles}</div>
     <p>I’m building a push-to-talk button for the person you’d call from the grocery store.</p>
-    <button class="extra-link" data-turn="radio">Try it on the Zune ↗︎</button>`,
+    <button class="extra-link" data-turn="radio">Try it on the Zune →</button>`,
     squadly: `<div class="rev-note">${strike("Find new friends.")}<br>Keep the team together.</div>
     <div class="doodle">${friends}</div>
     <p>Practice ends. The conversation doesn’t have to. I’m building a group chat for kids who already know each other.</p>`,
@@ -196,7 +260,7 @@ function sketchSetup() {
     const filled = Boolean(ink.paths.length);
     undo.disabled = !filled;
     paper.classList.toggle("has-ink", filled);
-    btn.textContent = filled ? "Send to Zune ↗︎" : "See the tank ↗︎";
+    btn.textContent = filled ? "Send to Zune →" : "See the tank →";
     current("#fish-status").textContent = ink.paths.length + " strokes";
   }
   function add(d) {
@@ -287,19 +351,23 @@ function notebook(initial) {
     left = current(".left-leaf"),
     right = current(".right-leaf"),
     scope = matchMedia("(max-width:760px),(max-aspect-ratio: 4/5)");
+  function markPage() {
+    book.dataset.page = page;
+    for (const tab of book.querySelectorAll("[data-tab]"))
+      tab.setAttribute("aria-pressed", String(tab.dataset.tab === page));
+    $("#storytitle").textContent = tabTitles[tabNames.indexOf(page)] + " in Mike’s notebook";
+  }
   function layout(animate = false, keep = false) {
     const side = scope.matches || page !== "musings" ? page : "studio";
     book.classList.toggle("ink-open", side === "tank");
-    book.dataset.page = page;
+    markPage();
     if (!scope.matches) left.innerHTML = musings(thought);
     else left.replaceChildren();
     right.innerHTML = bookPage(side, thought);
-    for (const tab of book.querySelectorAll("[data-tab]"))
-      tab.setAttribute("aria-pressed", String(tab.dataset.tab === page));
     if (animate) restart(right, "page-turn");
     current("#notebook-status").textContent =
       tabTitles[tabNames.indexOf(page)] + ", page " + (tabNames.indexOf(page) + 1);
-    $("#storytitle").textContent = tabTitles[tabNames.indexOf(page)] + " in Mike’s notebook";
+    wireMouse();
     sketchSetup();
     if (keep) current('[data-tab="' + page + '"]').focus({ preventScroll: true });
   }
@@ -314,7 +382,7 @@ function notebook(initial) {
     const tab = e.target.closest("[data-tab]"),
       op = e.target.closest("[data-turn]")?.dataset.turn;
     if (tab) {
-      if (tab.dataset.tab === "musings" && !scope.matches) {
+      if (tab.dataset.tab === "musings" && page === "musings") {
         nextThought(false);
         return;
       }
@@ -326,9 +394,12 @@ function notebook(initial) {
     if (op === "radio") switchTo("support", "radio");
   }
   function nextThought(focus, step = 1) {
+    page = "musings";
+    markPage();
     thought = (thought + step + thoughts.length) % thoughts.length;
     const m = scope.matches ? right : left;
     m.innerHTML = musings(thought);
+    wireMouse();
     restart(m, "page-turn");
     current("#notebook-status").textContent =
       "Thought " + (thought + 1) + " of " + thoughts.length + ". " + thoughts[thought].head;

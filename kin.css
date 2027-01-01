@@ -100,33 +100,17 @@
   overflow: hidden;
 }
 [data-sketch] .kin-display {
-  background: linear-gradient(90deg, #1b1b1c 0 50%, transparent 78%), #1b1b1c;
-  color: #d0f32c;
-  text-align: left;
-  font:
-    825 13cqw/1 Inter,
-    sans-serif;
-  letter-spacing: -0.06em;
-  padding: 4.5cqw 3cqw;
+  background: linear-gradient(131deg, #242525, #0b0d0d 56%, #171818);
 }
-[data-sketch] .kin-display::before {
-  content: "";
+[data-sketch] .kin-display img {
   position: absolute;
-  inset: 0 0 0 50%;
-  background: url(assets/mike.png) center/cover;
-  filter: grayscale(1);
-}
-[data-sketch] .kin-display i {
-  position: absolute;
-  left: 3.6cqw;
-  top: 43%;
-  width: 25cqw;
-  height: 17cqw;
-  background:
-    linear-gradient(29deg, transparent 48%, #222 48% 57%, transparent 57%) left top/53% 78% no-repeat,
-    linear-gradient(-29deg, transparent 48%, #222 48% 57%, transparent 57%) right top/53% 78% no-repeat,
-    #f6f5e9;
-  border-radius: 1cqw;
+  top: 50%;
+  left: 50%;
+  /* Center the letterforms optically, leaving room for the small TM. */
+  translate: -44.5% -50%;
+  width: auto;
+  height: 68%;
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .kin > .kin-base {
