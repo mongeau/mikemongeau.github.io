@@ -60,7 +60,7 @@ function kinKeys() {
   );
 }
 
-function kinStart() {
+function kinStart(fromSleeve = false) {
   stage.innerHTML = `<div class="kin" data-lift>
     <div class="kin-base" role="group" aria-label="KIN ONE keyboard. You can also type in the message field.">${kinKeys()}</div>
     <div class="kin-lid">
@@ -115,7 +115,16 @@ function kinStart() {
     home.setAttribute("aria-label", "Back to Mike’s note");
     if (focus) text.focus({ preventScroll: true });
   }
-  const zune = () => switchTo("support");
+  const zune = () => {
+    switchTo("support");
+    if (!fromSleeve) return;
+    const link = current(".kin-jump");
+    link.focus({ preventScroll: true });
+    // The sleeve sits below the player on phones. Keep the next chapter in reach.
+    if (current(".liner-jump").getClientRects().length)
+      current(".sleeve-notes").scrollIntoView({ block: "start", behavior: "instant" });
+    else link.scrollIntoView({ block: "nearest", behavior: "instant" });
+  };
   current(".kin-zune").onclick = zune;
   home.onclick = (e) => {
     if (panel.hidden) return zune();

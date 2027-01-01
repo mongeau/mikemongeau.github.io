@@ -59,7 +59,7 @@ function radioAssets() {
     });
 }
 function playerStart(option) {
-  if (option === "kin") return kinStart();
+  if (option === "kin" || option === "kin-from-sleeve") return kinStart(option === "kin-from-sleeve");
   stage.innerHTML = `<div class="zine">
   <div class="player" data-lift>
    <img src="assets/zune.webp" alt="" draggable="false">
@@ -79,12 +79,12 @@ function playerStart(option) {
   <div class="sleeve-notes">
    <button class="disc" aria-label="Play After Hours"><span></span></button>
    <div class="liner">
-    <div class="edition"><span>Microsoft</span><span>2006 / 2017</span></div>
+    <div class="edition"><span>Microsoft</span><span>2006 / 2019</span></div>
     <h3 tabindex="-1">How I got<br>into product.</h3><img class="sleeveprint" src="assets/after-hours.svg" alt="">
     <ol>
      <li><b>SharePoint</b>I went from answering calls to debugging code. I won Hack SharePoint for finding an XSS bug. The prize was this Zune.</li>
-     <li><b>Zune, KIN &amp; Windows Phone</b>Later, I worked on the Zune itself. In support operations, I pushed to fix what kept people calling. <button class="kin-jump">Pick up the KIN ONE →</button></li>
-     <li><b>Windows</b>I brought 30+ people from engineering and support together to review releases. We helped cut the support incident rate by 58%.</li>
+     <li><b>Zune &amp; KIN</b>Then I joined the team that made it. As a Supportability&nbsp;PM, I owned how people got help on Zune and KIN. <button class="kin-jump">Pick up the KIN ONE →</button></li>
+     <li><b>Windows</b>I built and led a program that put <strong>700+ Microsoft employees</strong> face to face with Windows customers.</li>
     </ol>
     <div class="record-links"><button class="play-record">Play After Hours</button>
       <button class="to-ai">Windows →</button></div>
@@ -146,13 +146,13 @@ function playerStart(option) {
    </section>
   </div>
  </div>`;
-  current(".kin-jump").onclick = () => switchTo("support", "kin");
+  current(".kin-jump").onclick = () => switchTo("support", "kin-from-sleeve");
   current(".to-ai").onclick = () => switchTo("ai");
   current(".liner-jump").onclick = () => {
     const story = current(".liner h3");
     story.focus({ preventScroll: true });
     current(".sleeve-notes").scrollIntoView({
-      block: "center",
+      block: "start",
       behavior: reduce.matches ? "instant" : "smooth",
     });
     cue("leaf");

@@ -150,10 +150,10 @@ renderers.ai = (option) => {
       category: "Customer research",
       title: "01 / Discovery",
       content: `<div class="scribbled">${strike("What did we learn?")}<br><b>What did we change?</b></div>
-        <p>I started a program that put Windows developers face to face with customers. More than 700 people at Microsoft took part, from new hires to corporate VPs.</p>
+        <p>I built a program so Windows developers could hear directly from customers. <strong>700+ people at Microsoft</strong> took part, from new hires to corporate VPs.</p>
         <div class="survey"><span>After meeting customers</span>
           <div><b>90%</b> of respondents learned something new.</div>
-          <div><b>81%</b> said they changed their backlog.</div>
+          <div><b>81%</b> said they added work to their backlog.</div>
         </div>`,
       next: "Microsoft 365 →",
     },

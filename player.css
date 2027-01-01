@@ -695,6 +695,24 @@
   }
 }
 
+/* On short phones the sleeve still clears the fixed Desk controls. */
+@media (max-width: 440px) and (max-height: 680px) {
+  .zine:not(.selecting) .sleeve-notes {
+    width: 86vw;
+  }
+  .liner {
+    padding: 4% 5% 2% 7%;
+  }
+  #object .liner h3 {
+    margin-block: 0.28em;
+  }
+  .liner li {
+    padding: 0.4em 0 0.45em 2em;
+    text-wrap: wrap;
+    line-height: 1.21;
+  }
+}
+
 /* A twelve-band strip of the recording, displayed against the album sleeve. */
 .artwork {
   display: flex;

@@ -14,7 +14,7 @@ const stories = {
     subtitle: "Zune",
     note: "I won this one.",
     title: "How I got into product",
-    body: "I went from answering calls to debugging customers’ code as a SharePoint escalation engineer. I won Hack SharePoint for finding an XSS vulnerability. My prize was a Zune.\nI worked in support operations on Zune and Windows Phone. As Supportability PM for KIN, I designed and owned how customers got help on the device and through Verizon. On Windows, I brought 30+ people from engineering and support together to review releases. We helped cut the support incident rate by 58%.",
+    body: "I went from answering calls to debugging customers’ code as a SharePoint escalation engineer. I won Hack SharePoint for finding an XSS vulnerability. My prize was a Zune.\nI joined Zune support operations as a Supportability PM. In the same role on KIN, I designed and owned how customers got help on the device and through Verizon. I also worked in Windows Phone support operations.\nI built and led a team of engineers and support specialists to review Windows releases. Our work helped cut the support incident rate by 58%.",
   },
   ai: {
     index: "Windows & M365",
@@ -22,7 +22,7 @@ const stories = {
     subtitle: "Microsoft 365",
     note: "+15% adoption",
     title: "Windows and Microsoft 365",
-    body: "I started a program that put Windows developers face to face with customers. Over 700 people took part, from new hires to corporate VPs. In our surveys, 81% said they took on new work.\nAt Microsoft 365 I built and led an applied AI team. We gave support staff recommendations and measured what customers used after the call. Adoption rose 15% against the control group. The wider program added 1.3 million paid seats.",
+    body: "I built and led a program that put Windows teams face to face with customers. More than 700 people at Microsoft took part, from new hires to corporate VPs. After meeting customers, 81% of survey respondents said they added work to their backlogs.\nAt Microsoft 365 I built and led an applied AI team. We gave support staff recommendations and measured what customers used after the call. Adoption rose 15% against the control group. The wider program added 1.3 million paid seats.",
   },
   xbox: {
     index: "Xbox Family",

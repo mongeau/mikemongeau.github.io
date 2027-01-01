@@ -460,7 +460,7 @@ function present(id, option) {
   device = {};
   activeId = id;
   modal.dataset.id = id;
-  const kin = id === "support" && option === "kin";
+  const kin = id === "support" && (option === "kin" || option === "kin-from-sleeve");
   modal.classList.toggle("kin-up", kin);
   $("#storytitle").textContent = kin ? "KIN ONE. Supportability PM. A note from Mike Mongeau." : stories[id].title;
   stage.replaceChildren();
@@ -822,7 +822,8 @@ document.addEventListener("keydown", (e) => {
   if (popup && e.key === "Tab") {
     const controls = [...popup.querySelectorAll("button,summary,a[href],input,textarea,[tabindex]")].filter(
       (el) =>
-        el.tabIndex >= 0 &&
+        // A story jump focuses a heading. Continue from it without adding a permanent tab stop.
+        (el.tabIndex >= 0 || (el === active && el.matches("h3"))) &&
         !el.disabled &&
         !el.closest("[inert]") &&
         el.getClientRects().length &&
