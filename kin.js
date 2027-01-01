@@ -66,8 +66,8 @@ function kinStart() {
     <div class="kin-lid">
       <section class="kin-display">
         <div class="kin-inbox">
-          <div class="kin-from"><img src="assets/mike.png" alt=""><h3>Mike Mongeau</h3><p>KIN ONE · Support operations</p></div>
-          <p>I pushed to fix the problems KIN owners reported most. We fixed half in the first update.</p>
+          <div class="kin-from"><img src="assets/mike.png" alt=""><h3>Mike Mongeau</h3><p>KIN ONE · Supportability PM</p></div>
+          <p>I designed and owned KIN’s support experience, on the device and through Verizon.</p>
           <div class="kin-actions"><button class="kin-reply">Write back</button><button class="kin-zune">Zune →</button></div>
         </div>
         <div class="kin-compose" hidden>

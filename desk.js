@@ -462,7 +462,7 @@ function present(id, option) {
   modal.dataset.id = id;
   const kin = id === "support" && option === "kin";
   modal.classList.toggle("kin-up", kin);
-  $("#storytitle").textContent = kin ? "KIN ONE. Support operations and a note to Mike" : stories[id].title;
+  $("#storytitle").textContent = kin ? "KIN ONE. Supportability PM. A note from Mike Mongeau." : stories[id].title;
   stage.replaceChildren();
   device = renderers[id](option) || {};
   modal.querySelector(".read").scrollTop = 0;

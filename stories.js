@@ -14,7 +14,7 @@ const stories = {
     subtitle: "Zune",
     note: "I won this one.",
     title: "How I got into product",
-    body: "I went from answering calls to debugging customers’ code as a SharePoint escalation engineer. I won Hack SharePoint for finding an XSS vulnerability. My prize was a Zune.\nI went on to work in support operations on Zune, KIN and Windows Phone. On KIN, I pushed through fixes for half the top reported issues in the first update. On Windows, I brought 30+ people from engineering and support together to review releases. We helped cut the support incident rate by 58%.",
+    body: "I went from answering calls to debugging customers’ code as a SharePoint escalation engineer. I won Hack SharePoint for finding an XSS vulnerability. My prize was a Zune.\nI worked in support operations on Zune and Windows Phone. As Supportability PM for KIN, I designed and owned how customers got help on the device and through Verizon. On Windows, I brought 30+ people from engineering and support together to review releases. We helped cut the support incident rate by 58%.",
   },
   ai: {
     index: "Windows & M365",
