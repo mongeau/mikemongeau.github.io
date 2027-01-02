@@ -925,11 +925,6 @@
   letter-spacing: -0.021em;
   padding: 2.05cqw 0 0.45cqw;
 }
-.mix-hint span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.33em;
-}
 .mix-list {
   --per-page: 3;
 }
@@ -948,7 +943,6 @@
   align-items: center;
   flex: 0 0 calc(100% / var(--per-page));
   min-height: 0;
-  gap: 0.42em;
   border-top: 1px solid #ffffff25;
   padding: 0 1px;
   font-size: max(14px, 5.56cqw);
@@ -963,22 +957,6 @@
   letter-spacing: -0.012em;
   font-weight: 500;
   margin-top: 0.15em;
-}
-.explicit {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 1.35em;
-  height: 1.35em;
-  font-size: max(10px, 3.35cqw);
-  font-weight: 735;
-  line-height: 1;
-  border-radius: 0.21em;
-  color: #131317;
-  background-color: #c4c2c7;
-}
-.mix-row[aria-current="true"] .explicit {
-  background-color: var(--tint);
 }
 .zine.selecting .sleeve-notes {
   transform: none;

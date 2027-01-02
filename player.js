@@ -14,13 +14,13 @@ const menu = ["music", "pictures", "radio", "liner notes", "settings", "about"];
 const monjoTracks = [
   { title: "Feel Good, Feel Great", id: "63bNQVvOYOev7FRqYXtnfI", seconds: 136 },
   { title: "Dent", id: "6bWAsxEPiC785n5nuOzyqX", seconds: 125 },
-  { title: "No Warm Ups", id: "4rj5n0HRbjB6FzMXBdBGnd", seconds: 239, explicit: true },
-  { title: "Look at Me Now", id: "0oP0qwGHIUDHlqQywHHYq7", seconds: 125, explicit: true },
-  { title: "Press Start + Play", id: "0DfXt0Bf2v356XrzflpH69", seconds: 145, explicit: true },
+  { title: "No Warm Ups", id: "4rj5n0HRbjB6FzMXBdBGnd", seconds: 239 },
+  { title: "Look at Me Now", id: "0oP0qwGHIUDHlqQywHHYq7", seconds: 125 },
+  { title: "Press Start + Play", id: "0DfXt0Bf2v356XrzflpH69", seconds: 145 },
   { title: "New Sky, Same Heart", id: "2t7HqbNs4zuALVgtZyBMFP", seconds: 176 },
-  { title: "Outta Sight", id: "3965M8ZJ2OUNcAjk40MHGG", seconds: 74, explicit: true },
+  { title: "Outta Sight", id: "3965M8ZJ2OUNcAjk40MHGG", seconds: 74 },
   { title: "Spaced In", id: "5gtv9r0Ofwiraf3DKrgu3s", seconds: 141 },
-  { title: "Roots Down", id: "7yyNOYYcrDaQmOtQwpBXyw", seconds: 143, explicit: true },
+  { title: "Roots Down", id: "7yyNOYYcrDaQmOtQwpBXyw", seconds: 143 },
   { title: "EVRGRN", id: "2DOVUF0I5QGlOmjchAGZTV", seconds: 149, release: "Evergreen State of Mind" },
 ];
 const checksumAlbum = {
@@ -42,7 +42,6 @@ const checksumAlbum = {
     "Checksum_COMPLETE",
   ],
   id: "4Vz5r64k7Jlz2T5fOEcA6R",
-  explicit: true,
 };
 // Both artist images are local. Do not contact Spotify while browsing the Zune.
 const trioBio = String.raw`[!] SYNTAX ERROR: Genre not found
@@ -225,8 +224,7 @@ function playerStart(option) {
     current(".mix-flip").textContent = isAlbum ? "← Monjō" : "← Flip sleeve";
   }
   const twoDigits = (n) => String(n).padStart(2, "0");
-  const trackName = (t) =>
-    t.title + (t.release ? ", from " + t.release : "") + (t.explicit ? ", explicit" : "");
+  const trackName = (t) => t.title + (t.release ? ", from " + t.release : "");
   // In the stacked layout, lead with the portrait. After loading, keep the
   // play controls on screen even when there is not room for the whole sleeve.
   const reading = modal.querySelector(".read");
@@ -275,8 +273,8 @@ function playerStart(option) {
       ? "Album"
       : "Track " + twoDigits(cut + 1) + " / " + monjoTracks.length;
     current(".mix-time").textContent = albumMode
-      ? "12 tracks · Explicit"
-      : (track.explicit ? "Explicit · " : "") + clockFace(track.seconds);
+      ? checksumAlbum.titles.length + " tracks"
+      : clockFace(track.seconds);
     current(".mix-label h4").textContent = track.title;
     current(".mix-sub").textContent = track.release || "";
     mix.style.setProperty("--orbit", cut * -24 + "px");
@@ -383,7 +381,7 @@ function playerStart(option) {
       <button class="lcd-option album-open" data-key="listen" aria-current="true">
         <span class="trio-id"><img src="assets/checksum-avatar.jpg" width="640" height="640" alt=""><span class="checksum-band">CHECKSUM_<wbr>SYNDICATE</span></span>
         <strong>First Transmission</strong>
-        <span>12 tracks · Explicit</span>
+        <span>${checksumAlbum.titles.length} tracks</span>
         <b>Load album</b>
       </button>`;
   }
@@ -394,12 +392,11 @@ function playerStart(option) {
         .map(
           (t, i) => `<button class="lcd-option row mix-row" data-key="song${i}">
         <span>${t.title}${t.release ? `<small>${t.release}</small>` : ""}</span>
-        ${t.explicit ? '<b class="explicit" aria-hidden="true">E</b>' : ""}
-        <span class="sr">${t.explicit ? "Explicit. " : ""}${i + 1} of ${monjoTracks.length}. Select for Spotify.</span></button>`,
+        <span class="sr">${i + 1} of ${monjoTracks.length}. Select for Spotify.</span></button>`,
         )
         .join("")}
       </div>
-      <div class="mix-hint"><span>Select for Spotify</span><span><b class="explicit" aria-hidden="true">E</b> Explicit</span></div>`;
+      <div class="mix-hint">Select for Spotify</div>`;
   }
   const getTitle = () =>
     screen === "mix" ? trackName(selection()) : screen === "menu" ? menu[index] : screen;

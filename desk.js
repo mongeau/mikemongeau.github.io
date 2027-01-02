@@ -361,6 +361,7 @@ function mark(value) {
     }
     tag.setAttribute("aria-hidden", String(!value));
   });
+  if (value) document.dispatchEvent(new Event("desk-count"));
 }
 function setMoved() {
   document.body.classList.add("moved");
@@ -465,6 +466,7 @@ function present(id, option) {
   $("#storytitle").textContent = kin ? "KIN ONE. Supportability PM. A note from Mike Mongeau." : stories[id].title;
   stage.replaceChildren();
   device = renderers[id](option) || {};
+  if (id === "mike") document.dispatchEvent(new Event("desk-count"));
   modal.querySelector(".read").scrollTop = 0;
 }
 function switchTo(id, option) {
@@ -539,11 +541,13 @@ for (const d of [modal, list]) {
 $("#index").onclick = (e) => {
   trigger = e.currentTarget;
   list.showModal();
+  if (list.classList.contains("reading")) document.dispatchEvent(new Event("desk-count"));
   $(".sheet .read").scrollTop = 0;
   cue("lift");
 };
 $("#plain-index").onclick = (e) => {
   const expanded = list.classList.toggle("reading");
+  if (expanded) document.dispatchEvent(new Event("desk-count"));
   e.currentTarget.setAttribute("aria-pressed", String(expanded));
   e.currentTarget.textContent = expanded ? "Hide stories" : "Read all stories";
   cue();

@@ -38,7 +38,7 @@ const stories = {
     subtitle: "k-ID",
     note: "692M+ experiences",
     title: "Head of Product at k-ID",
-    body: "I lead a team of seven across product, design and research. We build tools that help apps and games adapt to your age and where you live.\nI started our product lab to take k-ID beyond games. For a teen linking a parent’s account, I built the prototype around the person already signed in. The teen sends the invite.\nWith Kai, a solo developer can adapt a web app with one SDK. We track the rules in 200+ markets. Enterprise teams can manage permissions across all their apps.\nTIME named k-ID one of its Best Inventions of 2025. By the end of 2026, k-ID had powered 692M+ age-adapted experiences across 10+ platforms. Our backers include a16z and Lightspeed.",
+    body: "I lead a team of seven across product, design and research. We build tools that help apps and games adapt to your age and where you live.\nI started our product lab to take k-ID beyond games. For a teen linking a parent’s account, I built the prototype around the person already signed in. The teen sends the invite.\nWith Kai, a solo developer can adapt a web app with one SDK. We track the rules in 200+ markets. Enterprise teams can manage permissions across all their apps.\nTIME named k-ID one of its Best Inventions of 2025. As of <time data-kid-through datetime='2026-12-31'>Dec 31, 2026</time>, k-ID had powered <span data-kid-total>692M+</span> age-adapted experiences across 10+ platforms. Our backers include a16z and Lightspeed.",
     links: [
       [
         "My GamesBeat demo",
